@@ -181,11 +181,33 @@ node tools/check_sql_wilayah_pulau.js
 - [x] **Perbandingan Wilayah Multidimensi**: Fitur komparasi *head-to-head* dua wilayah (provinsi atau kab/kota) mencakup matriks statistik demografi, rasio visual perbandingan, dan batas poligon ganda pada peta.
 - [x] **Linimasa Histori Pemekaran Wilayah**: Visualisasi kronologis evolusi administratif Indonesia (*time-travel* 2016–2025) berbasis arsip data resmi untuk menelusuri dinamika pembentukan daerah otonomi baru (DOB) dan status pulau.
 - [x] **Analisis Radius & Pengukuran Spasial Maritim**: Alat ukur geodesik jarak antar-titik/pulau (km dan Nautical Miles) serta analisis lingkaran radius (*buffer zone*) untuk mendeteksi pulau-pulau dalam jangkauan.
-- [ ] **Deteksi GPS "Wilayah di Sekitar Saya"**: Integrasi HTML5 Geolocation dan algoritma *Ray-Casting* untuk mengidentifikasi hierarki wilayah administrasi resmi (Provinsi hingga Desa/Kelurahan) serta pulau terdekat dari posisi pengguna secara instan.
+- [x] **Deteksi GPS "Wilayah di Sekitar Saya"**: Integrasi HTML5 Geolocation dan algoritma *Ray-Casting* untuk mengidentifikasi hierarki wilayah administrasi resmi (Provinsi hingga Desa/Kelurahan) serta pulau terdekat dari posisi pengguna secara instan.
 - [ ] **Developer Playground & Generator Widget Dropdown**: Konsol interaktif pengujian API wilayah, generator cuplikan kode integrasi multi-bahasa (JS, PHP, Python, Dart, cURL), dan *scaffolder* formulir dropdown bertingkat mandiri (*zero-dependency*).
 
 ## CHANGE LOG
-- [2026-11-25] 🆕
+- [2026-11-28] 🆕
+  - **Fitur Deteksi GPS "Wilayah di Sekitar Saya" & Pencari Pulau Terdekat (Real-time Geolocation & Proximity Finder - P9)**:
+    - **Backend Mesin Geolokasi & Ray-Casting (`apps/inc/geo_locate.php`)**:
+      - Endpoint geolokasi presisi dengan validasi koordinat numerik dan validasi Batas Nasional Indonesia (Bounding Box Lintang $-11.5^\circ \dots 6.5^\circ$, Bujur $94.5^\circ \dots 141.5^\circ$) dengan kode eror `OUT_OF_BOUNDS`.
+      - Algoritma *Point-in-Polygon* (Ray-Casting) untuk mencocokkan koordinat terhadap kandidat batas wilayah administrasi tingkat 1 dan 2 (`wilayah_level_1_2`) yang dipangkas berdasarkan jarak geodesik.
+      - Rekonstruksi struktur hierarki otomatis (`provinsi`, `kabupaten`).
+      - Identifikasi 3 pulau terdekat dari tabel `wilayah_pulau` dengan kalkulasi formula Haversine (jarak km & Nautical Miles), sudut azimuth/bearing ($0^\circ - 360^\circ$), dan 16 arah mata angin kompas (N, NNE, NE, dst.).
+      - Kebijakan privasi ketat (*Zero Data Persistence*): koordinat pengguna diproses secara *in-memory* dan tidak pernah disimpan atau dicatat ke log server.
+    - **Antarmuka Pengguna & Efek Radar Peta (`apps/index.php`, `apps/css/styles.css`, `apps/css/styles.min.css`)**:
+      - Tombol peluncur *"Lokasi Saya"* (`#btnLocateUser`) pada overlay info peta dengan transisi halus dan status aktif.
+      - Marker lokasi dinamis dengan animasi gelombang radar (*pulsing radar dot*) `@keyframes gpsRadarPulse` dan lingkaran akurasi transparan (`userLocAccuracyCircle`) berbasis `position.coords.accuracy`.
+      - Kartu mengambang informatif `#userLocationCard` di sisi kanan bawah peta:
+        - Breadcrumbs hierarki wilayah (Provinsi, Kabupaten/Kota) dengan nama dan kode resmi Kepmendagri.
+        - Nilai koordinat format desimal 6 digit dan tag akurasi GPS ($\pm\text{meter}$).
+        - Daftar 3 pulau terdekat dengan jarak (km/NM) dan arah mata angin serta interaksi klik pulau untuk langsung terbang (`map.flyTo`) ke koordinat pulau.
+        - Tombol *"Sinkronkan ke Dropdown"* (`#btnSyncDropdown`) untuk mengarahkan dropdown utama dan memuat poligon batas wilayah resmi secara otomatis.
+        - Tombol *"Salin Info"* (`#btnCopyLocInfo`) untuk menyalin ringkasan wilayah dan koordinat ke papan klip (*clipboard*).
+        - Tombol *"Deteksi Ulang"* (`#btnReLocate`) untuk memperbarui koordinat GPS secara berkala.
+      - Dukungan penuh mode terang (Light Mode), mode gelap (Dark Mode), dan tata letak responsif untuk layar ponsel.
+    - **Otomatisasi Pengujian & Kualitas Kode**:
+      - Test suite PHPUnit baru [`tests/apps/inc/GeoLocateTest.php`](tests/apps/inc/GeoLocateTest.php) (5 unit test, 36 asersi) dengan kelulusan 100%.
+      - Test suite Jest diperluas pada [`tests/apps/inc/geo_js.test.js`](tests/apps/inc/geo_js.test.js) (total 88 unit test Jest lulus 100%) untuk pengujian daur hidup kartu lokasi, rendering data & breadcrumbs, integrasi clipboard, dan integrasi `navigator.geolocation`.
+- [2026-11-25]
   - **Fitur Analisis Radius & Pengukuran Spasial Maritim (Spatial Buffer & Distance Measurement Tool - P8)**:
     - **Backend Mesin Kedekatan Spasial (`apps/inc/geo_proximity.php`)**:
       - Menyajikan endpoint kalkulasi kedekatan spasial (`lat`, `lng`, `radius`, `limit`, `target`, `format`) dengan filter awal *Bounding Box* berbasis indeks SQL untuk memangkas pencarian data hingga $< 5\text{ ms}$.

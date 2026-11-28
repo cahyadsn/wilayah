@@ -5,7 +5,7 @@ BISMILLAAHIRRAHMAANIRRAHIIM - In the Name of Allah, Most Gracious, Most Merciful
 filename : geo_js.php
 purpose  : JavaScript for AJAX cascade, map, and counters
 create   : 170912
-last edit: 2026-11-25 07:00:00
+last edit: 2026-11-28 22:05:00
 author   : cahya dsn
 ================================================================================
 MIT License
@@ -3484,6 +3484,440 @@ function initMeasurementControls() {
     }
 }
 
+// ============================================================
+// P9: REAL-TIME GEOLOCATION & PROXIMITY FINDER
+// ============================================================
+var userLocMarker = null;
+var userLocAccuracyCircle = null;
+var userLocData = null;
+var userLocCoords = null;
+
+function openUserLocationCard() {
+    var card = document.getElementById('userLocationCard');
+    var btn = document.getElementById('btnLocateUser');
+    if (card) {
+        card.style.display = 'block';
+        card.setAttribute('aria-hidden', 'false');
+    }
+    if (btn) {
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-expanded', 'true');
+    }
+    if (typeof closeTimeline === 'function') closeTimeline();
+    if (typeof closeMeasureBar === 'function') closeMeasureBar();
+}
+
+function closeUserLocationCard() {
+    var card = document.getElementById('userLocationCard');
+    var btn = document.getElementById('btnLocateUser');
+    if (card) {
+        card.style.display = 'none';
+        card.setAttribute('aria-hidden', 'true');
+    }
+    if (btn) {
+        btn.classList.remove('is-active');
+        btn.setAttribute('aria-expanded', 'false');
+    }
+}
+
+function toggleUserLocationCard() {
+    var card = document.getElementById('userLocationCard');
+    if (card && card.style.display !== 'none') {
+        closeUserLocationCard();
+    } else {
+        locateCurrentUser();
+    }
+}
+
+function clearUserLocationMarker() {
+    if (map) {
+        if (userLocMarker) {
+            map.removeLayer(userLocMarker);
+            userLocMarker = null;
+        }
+        if (userLocAccuracyCircle) {
+            map.removeLayer(userLocAccuracyCircle);
+            userLocAccuracyCircle = null;
+        }
+    }
+    userLocCoords = null;
+}
+
+function renderUserLocationMarker(lat, lng, accuracy) {
+    if (!map) return;
+
+    clearUserLocationMarker();
+    userLocCoords = { lat: lat, lng: lng, accuracy: accuracy };
+
+    var radarIcon = L.divIcon({
+        className: 'user-gps-container',
+        html: '<div class="user-gps-marker"><div class="user-gps-dot"></div><div class="user-gps-ring"></div></div>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+    });
+
+    userLocMarker = L.marker([lat, lng], {
+        icon: radarIcon,
+        zIndexOffset: 1000
+    }).addTo(map);
+
+    if (accuracy && accuracy > 0) {
+        userLocAccuracyCircle = L.circle([lat, lng], {
+            radius: accuracy,
+            color: '#3b82f6',
+            weight: 1.5,
+            dashArray: '4, 4',
+            fillColor: '#3b82f6',
+            fillOpacity: 0.12
+        }).addTo(map);
+    }
+
+    var currentZoom = (map && typeof map.getZoom === 'function') ? map.getZoom() : 13;
+    var targetZoom = (currentZoom < 13) ? 13 : currentZoom;
+    if (map && typeof map.flyTo === 'function') {
+        map.flyTo([lat, lng], targetZoom);
+    }
+}
+
+function locateCurrentUser(options) {
+    openUserLocationCard();
+
+    var loadingEl = document.getElementById('userLocationLoading');
+    var errorEl = document.getElementById('userLocationError');
+    var errorMsgEl = document.getElementById('userLocationErrorMessage');
+    var contentEl = document.getElementById('userLocationContent');
+
+    if (loadingEl) loadingEl.style.display = 'flex';
+    if (errorEl) errorEl.style.display = 'none';
+    if (contentEl) contentEl.style.display = 'none';
+
+    var navGeo = (options && options.geolocation) ? options.geolocation : (typeof navigator !== 'undefined' ? navigator.geolocation : null);
+
+    if (!navGeo) {
+        if (loadingEl) loadingEl.style.display = 'none';
+        if (errorEl) errorEl.style.display = 'flex';
+        if (errorMsgEl) errorMsgEl.textContent = 'Peramban Anda tidak mendukung sensor Geolocation.';
+        if (typeof showToast === 'function') showToast('Peramban Anda tidak mendukung sensor Geolocation.', 'error');
+        return;
+    }
+
+    var geoOptions = {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 30000
+    };
+
+    navGeo.getCurrentPosition(
+        function(position) {
+            if (!position || !position.coords) {
+                if (loadingEl) loadingEl.style.display = 'none';
+                if (errorEl) errorEl.style.display = 'flex';
+                if (errorMsgEl) errorMsgEl.textContent = 'Data koordinat tidak valid.';
+                return;
+            }
+
+            var lat = position.coords.latitude;
+            var lng = position.coords.longitude;
+            var accuracy = position.coords.accuracy || 0;
+
+            renderUserLocationMarker(lat, lng, accuracy);
+            fetchRegionByLocation(lat, lng, accuracy);
+        },
+        function(error) {
+            if (loadingEl) loadingEl.style.display = 'none';
+            if (errorEl) errorEl.style.display = 'flex';
+
+            var msg = 'Gagal mendeteksi lokasi.';
+            if (error) {
+                switch (error.code) {
+                    case 1: // PERMISSION_DENIED
+                        msg = 'Akses lokasi ditolak. Silakan izinkan sensor lokasi pada peramban Anda.';
+                        break;
+                    case 2: // POSITION_UNAVAILABLE
+                        msg = 'Informasi lokasi tidak tersedia. Pastikan sensor GPS aktif.';
+                        break;
+                    case 3: // TIMEOUT
+                        msg = 'Waktu permintaan lokasi habis. Coba klik Pindai Ulang.';
+                        break;
+                    default:
+                        if (error.message) msg = error.message;
+                        break;
+                }
+            }
+            if (errorMsgEl) errorMsgEl.textContent = msg;
+            if (typeof showToast === 'function') showToast(msg, 'error');
+        },
+        geoOptions
+    );
+}
+
+function fetchRegionByLocation(lat, lng, accuracy) {
+    var loadingEl = document.getElementById('userLocationLoading');
+    var errorEl = document.getElementById('userLocationError');
+    var errorMsgEl = document.getElementById('userLocationErrorMessage');
+    var contentEl = document.getElementById('userLocationContent');
+
+    var url = 'inc/geo_locate.php?lat=' + encodeURIComponent(lat) +
+              '&lng=' + encodeURIComponent(lng) +
+              (accuracy ? '&accuracy=' + encodeURIComponent(accuracy) : '');
+
+    fetch(url)
+        .then(function(res) {
+            return res.json().then(function(json) {
+                return { status: res.status, ok: res.ok, data: json };
+            });
+        })
+        .then(function(result) {
+            if (loadingEl) loadingEl.style.display = 'none';
+
+            if (!result.ok || result.data.status !== 'success') {
+                if (errorEl) errorEl.style.display = 'flex';
+                var errMsg = (result.data && result.data.message) ? result.data.message : 'Gagal mengidentifikasi wilayah batas administrasi.';
+                if (errorMsgEl) errorMsgEl.textContent = errMsg;
+                if (typeof showToast === 'function') showToast(errMsg, 'error');
+                return;
+            }
+
+            userLocData = result.data;
+            renderUserLocationCard(userLocData);
+            if (contentEl) contentEl.style.display = 'block';
+        })
+        .catch(function(err) {
+            if (loadingEl) loadingEl.style.display = 'none';
+            if (errorEl) errorEl.style.display = 'flex';
+            var msg = 'Kesalahan jaringan saat memproses geolokasi.';
+            if (errorMsgEl) errorMsgEl.textContent = msg;
+            if (typeof showToast === 'function') showToast(msg, 'error');
+        });
+}
+
+function renderUserLocationCard(data) {
+    if (!data) return;
+    userLocData = data;
+
+    var accTag = document.getElementById('userLocationAccuracy');
+    if (accTag) {
+        accTag.textContent = data.accuracy_m ? 'Akurasi ±' + Math.round(data.accuracy_m) + ' m' : 'Akurasi ±-- m';
+    }
+
+    var provVal = document.getElementById('userLocProv');
+    var provCode = document.getElementById('userLocProvCode');
+    if (data.hierarchy && data.hierarchy.provinsi) {
+        if (provVal) provVal.textContent = data.hierarchy.provinsi.nama || '-';
+        if (provCode) provCode.textContent = data.hierarchy.provinsi.kode || '';
+    }
+
+    var kabVal = document.getElementById('userLocKab');
+    var kabCode = document.getElementById('userLocKabCode');
+    if (data.hierarchy && data.hierarchy.kabupaten) {
+        if (kabVal) kabVal.textContent = data.hierarchy.kabupaten.nama || '-';
+        if (kabCode) kabCode.textContent = data.hierarchy.kabupaten.kode || '';
+    } else {
+        if (kabVal) kabVal.textContent = '-';
+        if (kabCode) kabCode.textContent = '';
+    }
+
+    var coordsVal = document.getElementById('userLocCoords');
+    if (coordsVal && data.coordinates) {
+        coordsVal.textContent = Number(data.coordinates.lat).toFixed(6) + ', ' + Number(data.coordinates.lng).toFixed(6);
+    }
+
+    // Render nearest islands
+    var islandsList = document.getElementById('nearestIslandsList');
+    if (islandsList) {
+        if (data.nearest_islands && data.nearest_islands.length > 0) {
+            var islandsHtml = '';
+            data.nearest_islands.forEach(function(isl) {
+                var distStr = (isl.distance_km < 10 ? isl.distance_km.toFixed(2) : isl.distance_km.toFixed(1)) + ' km';
+                if (isl.distance_nm) {
+                    distStr += ' (' + (isl.distance_nm < 10 ? isl.distance_nm.toFixed(2) : isl.distance_nm.toFixed(1)) + ' NM)';
+                }
+                var dirStr = isl.direction ? ' (' + isl.direction + ')' : '';
+
+                islandsHtml += '<div class="nearest-island-item" data-lat="' + isl.lat + '" data-lng="' + isl.lng + '">' +
+                    '<div class="island-item-info">' +
+                    '  <span class="island-item-icon" aria-hidden="true">🏝️</span>' +
+                    '  <span class="island-item-name">' + escapeHtml(isl.nama) + '</span>' +
+                    '  <span class="island-item-code">' + escapeHtml(isl.kode) + '</span>' +
+                    '</div>' +
+                    '<div class="island-item-dist">' + distStr + dirStr + '</div>' +
+                    '</div>';
+            });
+            islandsList.innerHTML = islandsHtml;
+
+            // Attach click handler to island cards to flyTo
+            var islandCards = islandsList.querySelectorAll('.nearest-island-item');
+            islandCards.forEach(function(card) {
+                card.addEventListener('click', function() {
+                    var cLat = parseFloat(card.getAttribute('data-lat'));
+                    var cLng = parseFloat(card.getAttribute('data-lng'));
+                    if (!isNaN(cLat) && !isNaN(cLng) && map) {
+                        map.flyTo([cLat, cLng], 13);
+                    }
+                });
+            });
+        } else {
+            islandsList.innerHTML = '<div style="font-size:11.5px;color:var(--text-secondary);padding:4px 0;">Tidak ada pulau terdaftar dalam radius sekitar.</div>';
+        }
+    }
+
+    // Bind popup to user marker
+    if (userLocMarker && data.region) {
+        var regionName = (data.hierarchy && data.hierarchy.kabupaten && data.hierarchy.kabupaten.nama) ?
+            data.hierarchy.kabupaten.nama :
+            (data.region.nama || 'Wilayah Terdeteksi');
+
+        userLocMarker.bindPopup(
+            '<div style="font-size:12px;font-family:inherit;min-width:160px;">' +
+            '  <strong style="color:#2563eb;">📍 Lokasi Anda Saat Ini</strong><br>' +
+            '  <span style="font-weight:600;font-size:12.5px;">' + escapeHtml(regionName) + '</span><br>' +
+            '  <small style="color:var(--text-secondary);">Kode: ' + escapeHtml(data.region.kode) + ' (' + escapeHtml(data.region.match_type || 'polygon') + ')</small><br>' +
+            '  <small style="color:var(--text-secondary);">' + (data.accuracy_m ? 'Akurasi: &plusmn;' + Math.round(data.accuracy_m) + ' m' : '') + '</small>' +
+            '</div>'
+        ).openPopup();
+    }
+}
+
+function copyUserLocationInfo() {
+    if (!userLocData || !userLocData.hierarchy) {
+        if (typeof showToast === 'function') showToast('Belum ada data lokasi untuk disalin.', 'error');
+        return;
+    }
+
+    var prov = userLocData.hierarchy.provinsi ? userLocData.hierarchy.provinsi.nama + ' (' + userLocData.hierarchy.provinsi.kode + ')' : '-';
+    var kab = userLocData.hierarchy.kabupaten ? userLocData.hierarchy.kabupaten.nama + ' (' + userLocData.hierarchy.kabupaten.kode + ')' : '-';
+    var coords = userLocData.coordinates ? userLocData.coordinates.lat.toFixed(6) + ', ' + userLocData.coordinates.lng.toFixed(6) : '-';
+    var acc = userLocData.accuracy_m ? '±' + Math.round(userLocData.accuracy_m) + ' m' : '-';
+
+    var text = 'Lokasi Wilayah Administrasi Saya (Kepmendagri):\n' +
+               'Provinsi: ' + prov + '\n' +
+               'Kabupaten/Kota: ' + kab + '\n' +
+               'Koordinat: ' + coords + '\n' +
+               'Akurasi: ' + acc;
+
+    if (userLocData.nearest_islands && userLocData.nearest_islands.length > 0) {
+        var nearest = userLocData.nearest_islands[0];
+        text += '\nPulau Terdekat: ' + nearest.nama + ' (' + nearest.distance_km + ' km ' + (nearest.direction || '') + ')';
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+            if (typeof showToast === 'function') showToast('Informasi wilayah berhasil disalin!');
+        }).catch(function() {
+            fallbackCopyText(text);
+        });
+    } else {
+        fallbackCopyText(text);
+    }
+}
+
+function fallbackCopyText(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        if (typeof showToast === 'function') showToast('Informasi wilayah berhasil disalin!');
+    } catch (e) {
+        if (typeof showToast === 'function') showToast('Gagal menyalin informasi.', 'error');
+    }
+    document.body.removeChild(ta);
+}
+
+function syncUserLocationToDropdown() {
+    if (!userLocData || !userLocData.hierarchy) {
+        if (typeof showToast === 'function') showToast('Data wilayah belum tersedia.', 'error');
+        return;
+    }
+
+    var provCode = userLocData.hierarchy.provinsi ? userLocData.hierarchy.provinsi.kode : null;
+    var kabCode = userLocData.hierarchy.kabupaten ? userLocData.hierarchy.kabupaten.kode : null;
+
+    if (!provCode) return;
+
+    var propSelect = document.getElementById('prop');
+    if (propSelect) {
+        propSelect.value = provCode;
+        if (typeof ajax === 'function') {
+            ajax(provCode);
+        }
+
+        if (kabCode) {
+            var attempts = 0;
+            var interval = setInterval(function() {
+                attempts++;
+                var kotaSelect = document.getElementById('kota');
+                if (kotaSelect && kotaSelect.options.length > 1) {
+                    kotaSelect.value = kabCode;
+                    clearInterval(interval);
+                    if (typeof geo === 'function') {
+                        geo(kabCode);
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast('Wilayah disinkronkan ke ' + (userLocData.hierarchy.kabupaten ? userLocData.hierarchy.kabupaten.nama : userLocData.hierarchy.provinsi.nama));
+                    }
+                } else if (attempts > 20) {
+                    clearInterval(interval);
+                    if (typeof geo === 'function') {
+                        geo(provCode);
+                    }
+                }
+            }, 100);
+        } else {
+            if (typeof geo === 'function') {
+                geo(provCode);
+            }
+        }
+    }
+}
+
+function initGeolocationControls() {
+    var btnLocate = document.getElementById('btnLocateUser');
+    if (btnLocate) {
+        if (btnLocate.getAttribute('data-locate-bound')) return;
+        btnLocate.setAttribute('data-locate-bound', 'true');
+        btnLocate.addEventListener('click', function(e) {
+            e.preventDefault();
+            toggleUserLocationCard();
+        });
+    }
+
+    var btnClose = document.getElementById('btnCloseLocationCard');
+    if (btnClose) {
+        btnClose.addEventListener('click', function(e) {
+            e.preventDefault();
+            closeUserLocationCard();
+        });
+    }
+
+    var btnCopy = document.getElementById('btnCopyLocInfo');
+    if (btnCopy) {
+        btnCopy.addEventListener('click', function(e) {
+            e.preventDefault();
+            copyUserLocationInfo();
+        });
+    }
+
+    var btnSync = document.getElementById('btnSyncDropdown');
+    if (btnSync) {
+        btnSync.addEventListener('click', function(e) {
+            e.preventDefault();
+            syncUserLocationToDropdown();
+        });
+    }
+
+    var btnReLocate = document.getElementById('btnReLocate');
+    if (btnReLocate) {
+        btnReLocate.addEventListener('click', function(e) {
+            e.preventDefault();
+            locateCurrentUser();
+        });
+    }
+}
+
 // --- Init on load ---
 document.addEventListener('DOMContentLoaded', function() {
     initMap();
@@ -3495,6 +3929,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initCompareControls();
     initTimelineControls();
     initMeasurementControls();
+    initGeolocationControls();
 
     window.refreshMapThemeAwareness = refreshMapThemeAwareness;
     window.filterIslands = filterIslands;
@@ -3585,6 +4020,19 @@ document.addEventListener('DOMContentLoaded', function() {
     window.kmToNm = kmToNm;
     window.nmToKm = nmToKm;
     window.formatMeasureDistance = formatMeasureDistance;
+
+    // P9 exports
+    window.initGeolocationControls = initGeolocationControls;
+    window.locateCurrentUser = locateCurrentUser;
+    window.renderUserLocationMarker = renderUserLocationMarker;
+    window.clearUserLocationMarker = clearUserLocationMarker;
+    window.fetchRegionByLocation = fetchRegionByLocation;
+    window.renderUserLocationCard = renderUserLocationCard;
+    window.openUserLocationCard = openUserLocationCard;
+    window.closeUserLocationCard = closeUserLocationCard;
+    window.toggleUserLocationCard = toggleUserLocationCard;
+    window.copyUserLocationInfo = copyUserLocationInfo;
+    window.syncUserLocationToDropdown = syncUserLocationToDropdown;
 });
 
 window.addEventListener('popstate', function() {

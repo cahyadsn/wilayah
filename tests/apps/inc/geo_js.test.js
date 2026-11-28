@@ -2,8 +2,8 @@
  * BISMILLAAHIRRAHMAANIRRAHIIM - In the Name of Allah, Most Gracious, Most Merciful
  * ================================================================================
  * filename : geo_js.test.js
- * purpose  : Jest tests for apps/inc/geo_js.php frontend logic (P1, P2, P3, P4, P5, P6, P7, P8)
- * last edit: 2026-11-25 07:00:00
+ * purpose  : Jest tests for apps/inc/geo_js.php frontend logic (P1, P2, P3, P4, P5, P6, P7, P8, P9)
+ * last edit: 2026-11-28 22:05:00
  * ================================================================================
  */
 const fs = require('fs');
@@ -85,6 +85,19 @@ describe('geo_js unit tests', () => {
     let kmToNm;
     let nmToKm;
     let formatMeasureDistance;
+
+    // P9 variables
+    let initGeolocationControls;
+    let locateCurrentUser;
+    let renderUserLocationMarker;
+    let clearUserLocationMarker;
+    let fetchRegionByLocation;
+    let renderUserLocationCard;
+    let openUserLocationCard;
+    let closeUserLocationCard;
+    let toggleUserLocationCard;
+    let copyUserLocationInfo;
+    let syncUserLocationToDropdown;
 
     beforeAll(async () => {
         const { JSDOM } = await import('jsdom');
@@ -209,6 +222,31 @@ describe('geo_js unit tests', () => {
       <div id="measureResultsList"></div>
     </div>
   </div>
+  <button type="button" class="map-overlay-locate-btn" id="btnLocateUser" title="Deteksi Lokasi Saya" aria-label="Deteksi Lokasi Saya">
+    <span class="locate-btn-text">Lokasi Saya</span>
+  </button>
+  <div class="user-location-card" id="userLocationCard" style="display:none;" aria-hidden="true">
+    <div class="location-card-header">
+      <span class="location-card-title">Lokasi Terdeteksi</span>
+      <span class="user-location-accuracy-tag" id="userLocationAccuracy">Akurasi &plusmn;-- m</span>
+      <button type="button" class="btn-card-close" id="btnCloseLocationCard">&times;</button>
+    </div>
+    <div class="location-card-body">
+      <div id="userLocationLoading" style="display:none;"></div>
+      <div id="userLocationError" style="display:none;"><span id="userLocationErrorMessage"></span></div>
+      <div id="userLocationContent" style="display:none;">
+        <span id="userLocProv">-</span>
+        <span id="userLocProvCode"></span>
+        <span id="userLocKab">-</span>
+        <span id="userLocKabCode"></span>
+        <span id="userLocCoords">-</span>
+        <button type="button" id="btnCopyLocInfo"></button>
+        <div id="nearestIslandsList"></div>
+        <button type="button" id="btnSyncDropdown"></button>
+        <button type="button" id="btnReLocate"></button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>`, {
             url: "http://localhost",
@@ -236,6 +274,7 @@ describe('geo_js unit tests', () => {
         window.L = {
             map: () => ({
                 setView: () => {},
+                getZoom: () => 12,
                 on: () => {},
                 hasLayer: (l) => activeMapLayers.includes(l),
                 addLayer: (l) => { if (!activeMapLayers.includes(l)) activeMapLayers.push(l); },
@@ -323,6 +362,7 @@ describe('geo_js unit tests', () => {
             Control: {
                 extend: () => function() { return { addTo: () => {} }; }
             },
+            divIcon: (opts) => opts || {},
             DomUtil: {
                 create: (tag, className) => {
                     const el = document.createElement(tag);
@@ -415,6 +455,36 @@ describe('geo_js unit tests', () => {
         kmToNm = window.kmToNm;
         nmToKm = window.nmToKm;
         formatMeasureDistance = window.formatMeasureDistance;
+
+        // P9 functions
+        initGeolocationControls = window.initGeolocationControls;
+        locateCurrentUser = window.locateCurrentUser;
+        renderUserLocationMarker = window.renderUserLocationMarker;
+        clearUserLocationMarker = window.clearUserLocationMarker;
+        fetchRegionByLocation = window.fetchRegionByLocation;
+        renderUserLocationCard = window.renderUserLocationCard;
+        openUserLocationCard = window.openUserLocationCard;
+        closeUserLocationCard = window.closeUserLocationCard;
+        toggleUserLocationCard = window.toggleUserLocationCard;
+        copyUserLocationInfo = window.copyUserLocationInfo;
+        syncUserLocationToDropdown = window.syncUserLocationToDropdown;
+
+        window.navigator.geolocation = {
+            getCurrentPosition: jest.fn((success, error, options) => {
+                if (success) {
+                    success({
+                        coords: {
+                            latitude: -6.1864,
+                            longitude: 106.8340,
+                            accuracy: 15.0
+                        }
+                    });
+                }
+            })
+        };
+        window.navigator.clipboard = {
+            writeText: jest.fn(() => Promise.resolve())
+        };
     });
 
     describe('setSafeSelectOptions', () => {
@@ -1470,6 +1540,111 @@ describe('geo_js unit tests', () => {
 
             test('initMeasurementControls binds without throwing', () => {
                 expect(() => initMeasurementControls()).not.toThrow();
+            });
+        });
+
+        describe('P9: Real-time Geolocation & Proximity Finder', () => {
+            const mockLocationData = {
+                status: 'success',
+                coordinates: { lat: -6.1864, lng: 106.834 },
+                accuracy_m: 12.5,
+                region: {
+                    kode: '31.71',
+                    nama: 'KOTA JAKARTA PUSAT',
+                    match_type: 'polygon'
+                },
+                hierarchy: {
+                    provinsi: { kode: '31', nama: 'DKI JAKARTA' },
+                    kabupaten: { kode: '31.71', nama: 'KOTA JAKARTA PUSAT' }
+                },
+                nearest_islands: [
+                    {
+                        kode: '31.01.40001',
+                        nama: 'Pulau Pramuka',
+                        distance_km: 48.5,
+                        distance_nm: 26.19,
+                        bearing_deg: 345.2,
+                        direction: 'NNW'
+                    }
+                ]
+            };
+
+            beforeEach(() => {
+                if (typeof closeUserLocationCard === 'function') {
+                    closeUserLocationCard();
+                }
+                if (typeof clearUserLocationMarker === 'function') {
+                    clearUserLocationMarker();
+                }
+            });
+
+            test('openUserLocationCard and closeUserLocationCard toggle card visibility and attributes', () => {
+                const card = document.getElementById('userLocationCard');
+                expect(card.style.display).toBe('none');
+
+                openUserLocationCard();
+                expect(card.style.display).toBe('block');
+                expect(card.getAttribute('aria-hidden')).toBe('false');
+
+                closeUserLocationCard();
+                expect(card.style.display).toBe('none');
+                expect(card.getAttribute('aria-hidden')).toBe('true');
+            });
+
+            test('toggleUserLocationCard opens and closes card', () => {
+                const card = document.getElementById('userLocationCard');
+                card.style.display = 'block';
+
+                toggleUserLocationCard();
+                expect(card.style.display).toBe('none');
+                expect(card.getAttribute('aria-hidden')).toBe('true');
+            });
+
+            test('renderUserLocationCard populates data, crumbs, and nearest islands', () => {
+                renderUserLocationCard(mockLocationData);
+
+                const provEl = document.getElementById('userLocProv');
+                const kabEl = document.getElementById('userLocKab');
+                const coordsEl = document.getElementById('userLocCoords');
+                const accEl = document.getElementById('userLocationAccuracy');
+                const islandsList = document.getElementById('nearestIslandsList');
+
+                expect(provEl.textContent).toBe('DKI JAKARTA');
+                expect(kabEl.textContent).toBe('KOTA JAKARTA PUSAT');
+                expect(coordsEl.textContent).toContain('-6.186400');
+                expect(accEl.textContent).toContain('13 m');
+                expect(islandsList.innerHTML).toContain('Pulau Pramuka');
+                expect(islandsList.innerHTML).toContain('48.5 km');
+            });
+
+            test('locateCurrentUser invokes geolocation API and fetches data', async () => {
+                window.fetch = jest.fn(() => Promise.resolve({
+                    ok: true,
+                    json: () => Promise.resolve(mockLocationData)
+                }));
+
+                locateCurrentUser();
+                expect(window.navigator.geolocation.getCurrentPosition).toHaveBeenCalled();
+
+                await new Promise(resolve => setTimeout(resolve, 50));
+
+                const card = document.getElementById('userLocationCard');
+                expect(card.style.display).toBe('block');
+                const provEl = document.getElementById('userLocProv');
+                expect(provEl.textContent).toBe('DKI JAKARTA');
+            });
+
+            test('copyUserLocationInfo copies formatted string to clipboard', () => {
+                const writeTextSpy = jest.fn(() => Promise.resolve());
+                window.navigator.clipboard = { writeText: writeTextSpy };
+
+                renderUserLocationCard(mockLocationData);
+                copyUserLocationInfo();
+                expect(writeTextSpy).toHaveBeenCalled();
+            });
+
+            test('initGeolocationControls binds without throwing', () => {
+                expect(() => initGeolocationControls()).not.toThrow();
             });
         });
     });
