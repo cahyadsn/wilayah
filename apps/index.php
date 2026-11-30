@@ -5,7 +5,7 @@ BISMILLAAHIRRAHMAANIRRAHIIM - In the Name of Allah, Most Gracious, Most Merciful
 filename    : index.php
 purpose     : main application page
 create      : 150702
-last edit: 2026-11-28 22:05:00
+last edit: 2026-11-30 11:10:00
 author  	: cahya dsn
 demo site 	: https://wilayah.cahyadsn.com/apps
 source code : https://github.com/cahyadsn/wilayah/apps
@@ -93,6 +93,19 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       </span>
     </div>
     <div class="navbar-actions" id="themeBar">
+      <button
+        class="devhub-btn"
+        id="btnDevHub"
+        type="button"
+        aria-label="Developer Playground &amp; API Docs (P10)"
+        title="Developer Playground &amp; API Docs"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        <span class="devhub-btn-text">API &amp; Dev</span>
+      </button>
       <button
         class="share-btn"
         id="btnShareLink"
@@ -674,6 +687,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
   <script src="js/ajax.js" defer></script>
   <script src="inc/geo_js.php?v=<?php echo $safe_version;?>" defer></script>
   <script src="js/wilayah.min.js?v=<?php echo $safe_version;?>" defer></script>
+  <script src="js/api_generator.js?v=<?php echo $safe_version;?>" defer></script>
 
   <!-- ======== COMPARE MODAL (P6) ======== -->
   <div class="compare-modal-backdrop" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle" style="display:none;">
@@ -749,6 +763,216 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
           <div class="compare-empty-icon">📊</div>
           <h3>Pilih Dua Wilayah untuk Memulai Komparasi</h3>
           <p>Bandingkan profil demografi, luas wilayah, kepadatan penduduk, rasio jenis kelamin, dan beban administratif secara komparatif berdampingan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== DEVELOPER HUB / API SANDBOX MODAL (P10) ======== -->
+  <div class="devhub-modal-backdrop" id="devHubModal" role="dialog" aria-modal="true" aria-labelledby="devHubModalTitle" style="display:none;">
+    <div class="devhub-modal-dialog">
+      <div class="devhub-modal-header">
+        <div class="devhub-modal-title-group">
+          <span class="devhub-modal-badge">P10</span>
+          <h2 class="devhub-modal-title" id="devHubModalTitle">Developer Playground, API Sandbox &amp; Scaffolder</h2>
+        </div>
+        <button type="button" class="devhub-modal-close" id="btnDevHubClose" aria-label="Tutup dialog Developer Hub">&times;</button>
+      </div>
+
+      <!-- Tab Navigation -->
+      <div class="devhub-tab-nav" role="tablist">
+        <button type="button" class="devhub-tab-btn is-active" id="tabDevSandbox" data-tab="sandbox" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          API Explorer &amp; Sandbox
+        </button>
+        <button type="button" class="devhub-tab-btn" id="tabDevCode" data-tab="code" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          Code Generator
+        </button>
+        <button type="button" class="devhub-tab-btn" id="tabDevScaffolder" data-tab="scaffolder" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          Dropdown Scaffolder
+        </button>
+      </div>
+
+      <div class="devhub-modal-body">
+        <!-- PANE 1: API Explorer & Sandbox -->
+        <div class="devhub-pane" id="devPaneSandbox" style="display:block;">
+          <div class="sandbox-control-card">
+            <div class="sandbox-row">
+              <div class="sandbox-col-main">
+                <label for="sandboxEndpointSelect" class="sandbox-label">Pilih Endpoint API:</label>
+                <select id="sandboxEndpointSelect" class="devhub-select">
+                  <option value="geo_search">geo_search.php - Pencarian Autocomplete Instan</option>
+                  <option value="geo_ajax">geo_ajax.php - Hierarki &amp; Poligon Wilayah</option>
+                  <option value="geo_export">geo_export.php - Ekspor Spasial GeoJSON/KML/CSV</option>
+                  <option value="geo_thematic">geo_thematic.php - Peta Tematik Choropleth</option>
+                  <option value="geo_compare">geo_compare.php - Komparasi Multidimensi</option>
+                  <option value="geo_timeline">geo_timeline.php - Linimasa Regulasi Historis</option>
+                  <option value="geo_proximity">geo_proximity.php - Analisis Radius &amp; Jarak</option>
+                  <option value="geo_locate">geo_locate.php - Deteksi GPS &amp; Pulau Terdekat</option>
+                </select>
+              </div>
+              <div class="sandbox-col-action">
+                <button type="button" class="devhub-primary-btn" id="btnExecuteSandbox">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                  Jalankan Kueri
+                </button>
+              </div>
+            </div>
+
+            <!-- Parameters Grid -->
+            <div class="sandbox-params-box">
+              <div class="sandbox-sublabel">Parameter Kueri (Query Parameters):</div>
+              <div class="sandbox-params-grid" id="sandboxParamsGrid">
+                <div class="sandbox-input-col">
+                  <label class="sandbox-param-label">q</label>
+                  <input type="text" class="sandbox-input" data-param-key="q" value="bandung" />
+                </div>
+                <div class="sandbox-input-col">
+                  <label class="sandbox-param-label">limit</label>
+                  <input type="text" class="sandbox-input" data-param-key="limit" value="10" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Request URL Preview -->
+            <div class="sandbox-url-preview">
+              <span class="sandbox-method-badge">GET</span>
+              <code class="sandbox-url-text" id="sandboxRequestUrl">...</code>
+            </div>
+          </div>
+
+          <!-- Response Inspector -->
+          <div class="sandbox-response-card">
+            <div class="sandbox-response-header">
+              <div class="sandbox-response-status">
+                <span class="status-pill status-ready" id="sandboxStatusPill">Siap</span>
+                <span class="time-pill" id="sandboxTimePill">-</span>
+              </div>
+              <span class="response-note">Respons Langsung JSON (Live Response Inspector)</span>
+            </div>
+            <pre class="code-pre" id="sandboxResponseOutput">Klik "Jalankan Kueri" untuk menguji pemanggilan API secara langsung...</pre>
+          </div>
+        </div>
+
+        <!-- PANE 2: Multi-Language Code Generator -->
+        <div class="devhub-pane" id="devPaneCode" style="display:none;">
+          <div class="code-gen-card">
+            <div class="code-gen-header-row">
+              <div class="code-gen-picker">
+                <label for="devSnippetEndpoint" class="sandbox-label">Pilih Endpoint:</label>
+                <select id="devSnippetEndpoint" class="devhub-select">
+                  <option value="geo_search">geo_search.php - Autocomplete Search</option>
+                  <option value="geo_ajax">geo_ajax.php - Hierarki &amp; Polygon</option>
+                  <option value="geo_export">geo_export.php - Export Spasial</option>
+                  <option value="geo_thematic">geo_thematic.php - Thematic GeoJSON</option>
+                  <option value="geo_compare">geo_compare.php - Region Comparison</option>
+                  <option value="geo_timeline">geo_timeline.php - Timeline Overview</option>
+                  <option value="geo_proximity">geo_proximity.php - Spatial Buffer</option>
+                  <option value="geo_locate">geo_locate.php - GPS Geolocation</option>
+                </select>
+              </div>
+
+              <!-- Language Selector -->
+              <div class="dev-lang-tabs" role="tablist">
+                <button type="button" class="dev-lang-btn is-active" data-lang="curl">cURL</button>
+                <button type="button" class="dev-lang-btn" data-lang="javascript">JavaScript</button>
+                <button type="button" class="dev-lang-btn" data-lang="php">PHP</button>
+                <button type="button" class="dev-lang-btn" data-lang="python">Python</button>
+                <button type="button" class="dev-lang-btn" data-lang="dart">Dart / Flutter</button>
+              </div>
+            </div>
+
+            <!-- Snippet Code Block with Copy Button -->
+            <div class="code-block-wrapper">
+              <div class="code-block-header">
+                <span class="code-block-lang-label">Cuplikan Kode Siap Pakai</span>
+                <button type="button" class="code-copy-btn" id="btnCopySnippet">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  Salin Kode
+                </button>
+              </div>
+              <pre class="code-pre code-snippet-pre" id="devSnippetOutput"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 3: Dropdown Scaffolder -->
+        <div class="devhub-pane" id="devPaneScaffolder" style="display:none;">
+          <div class="scaffolder-card">
+            <div class="scaffolder-config-bar">
+              <div class="scaffolder-col">
+                <label for="scaffolderDepth" class="sandbox-label">Kedalaman Tingkat:</label>
+                <select id="scaffolderDepth" class="devhub-select">
+                  <option value="2">2 Tingkat (Provinsi &rarr; Kab/Kota)</option>
+                  <option value="3">3 Tingkat (Provinsi &rarr; Kab/Kota &rarr; Kecamatan)</option>
+                  <option value="4" selected>4 Tingkat (Lengkap s/d Kelurahan/Desa)</option>
+                </select>
+              </div>
+              <div class="scaffolder-col">
+                <label for="scaffolderCss" class="sandbox-label">Tema / Desain CSS:</label>
+                <select id="scaffolderCss" class="devhub-select">
+                  <option value="minimal" selected>Standar Minimalis (Zero-Dependency)</option>
+                  <option value="bootstrap">Bootstrap 5 Form-Select</option>
+                  <option value="tailwind">Tailwind CSS Utility Classes</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Sandbox Preview -->
+            <div class="scaffolder-live-section">
+              <div class="scaffolder-preview-heading">Pratinjau Interaktif Langsung (Live Sandbox Preview):</div>
+              <div class="scaffolder-interactive-sandbox" id="scaffolderInteractiveSandbox">
+                <div class="sandbox-interactive-grid">
+                  <div class="sandbox-input-col">
+                    <label class="sandbox-param-label">Provinsi</label>
+                    <select id="sandbox_sel_prov" class="devhub-select">
+                      <option value="">-- Pilih Provinsi --</option>
+                      <option value="31">DKI JAKARTA</option>
+                      <option value="32" selected>JAWA BARAT</option>
+                      <option value="33">JAWA TENGAH</option>
+                      <option value="35">JAWA TIMUR</option>
+                    </select>
+                  </div>
+                  <div class="sandbox-input-col">
+                    <label class="sandbox-param-label">Kabupaten / Kota</label>
+                    <select id="sandbox_sel_kab" class="devhub-select">
+                      <option value="">-- Pilih Kota/Kabupaten --</option>
+                      <option value="32.04">KABUPATEN BANDUNG</option>
+                      <option value="32.73" selected>KOTA BANDUNG</option>
+                    </select>
+                  </div>
+                  <div class="sandbox-input-col">
+                    <label class="sandbox-param-label">Kecamatan</label>
+                    <select id="sandbox_sel_kec" class="devhub-select">
+                      <option value="">-- Pilih Kecamatan --</option>
+                      <option value="32.73.01" selected>SUKASARI</option>
+                    </select>
+                  </div>
+                  <div class="sandbox-input-col">
+                    <label class="sandbox-param-label">Kelurahan / Desa</label>
+                    <select id="sandbox_sel_desa" class="devhub-select">
+                      <option value="">-- Pilih Kelurahan/Desa --</option>
+                      <option value="32.73.01.1001" selected>GEGERKALONG</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Embed Code Output -->
+            <div class="code-block-wrapper">
+              <div class="code-block-header">
+                <span class="code-block-lang-label">Kode Mandiri (Salin &amp; Tempel ke Proyek Anda)</span>
+                <button type="button" class="code-copy-btn" id="btnCopyScaffolderCode">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  Salin Kode HTML+JS
+                </button>
+              </div>
+              <pre class="code-pre code-snippet-pre" id="scaffolderCodeOutput"></pre>
+            </div>
+          </div>
         </div>
       </div>
     </div>

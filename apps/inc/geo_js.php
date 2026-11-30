@@ -5,7 +5,7 @@ BISMILLAAHIRRAHMAANIRRAHIIM - In the Name of Allah, Most Gracious, Most Merciful
 filename : geo_js.php
 purpose  : JavaScript for AJAX cascade, map, and counters
 create   : 170912
-last edit: 2026-11-28 22:05:00
+last edit: 2026-11-30 11:10:00
 author   : cahya dsn
 ================================================================================
 MIT License
@@ -3930,6 +3930,9 @@ document.addEventListener('DOMContentLoaded', function() {
     initTimelineControls();
     initMeasurementControls();
     initGeolocationControls();
+    if (typeof initDevHubControls === 'function') {
+        initDevHubControls();
+    }
 
     window.refreshMapThemeAwareness = refreshMapThemeAwareness;
     window.filterIslands = filterIslands;
@@ -4033,6 +4036,14 @@ document.addEventListener('DOMContentLoaded', function() {
     window.toggleUserLocationCard = toggleUserLocationCard;
     window.copyUserLocationInfo = copyUserLocationInfo;
     window.syncUserLocationToDropdown = syncUserLocationToDropdown;
+
+    // P10 exports
+    if (typeof openDevHubModal === 'function') window.openDevHubModal = openDevHubModal;
+    if (typeof closeDevHubModal === 'function') window.closeDevHubModal = closeDevHubModal;
+    if (typeof switchDevHubTab === 'function') window.switchDevHubTab = switchDevHubTab;
+    if (typeof generateSnippet === 'function') window.generateSnippet = generateSnippet;
+    if (typeof generateDropdownScaffolder === 'function') window.generateDropdownScaffolder = generateDropdownScaffolder;
+    if (typeof initDevHubControls === 'function') window.initDevHubControls = initDevHubControls;
 });
 
 window.addEventListener('popstate', function() {

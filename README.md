@@ -182,10 +182,33 @@ node tools/check_sql_wilayah_pulau.js
 - [x] **Linimasa Histori Pemekaran Wilayah**: Visualisasi kronologis evolusi administratif Indonesia (*time-travel* 2016–2025) berbasis arsip data resmi untuk menelusuri dinamika pembentukan daerah otonomi baru (DOB) dan status pulau.
 - [x] **Analisis Radius & Pengukuran Spasial Maritim**: Alat ukur geodesik jarak antar-titik/pulau (km dan Nautical Miles) serta analisis lingkaran radius (*buffer zone*) untuk mendeteksi pulau-pulau dalam jangkauan.
 - [x] **Deteksi GPS "Wilayah di Sekitar Saya"**: Integrasi HTML5 Geolocation dan algoritma *Ray-Casting* untuk mengidentifikasi hierarki wilayah administrasi resmi (Provinsi hingga Desa/Kelurahan) serta pulau terdekat dari posisi pengguna secara instan.
-- [ ] **Developer Playground & Generator Widget Dropdown**: Konsol interaktif pengujian API wilayah, generator cuplikan kode integrasi multi-bahasa (JS, PHP, Python, Dart, cURL), dan *scaffolder* formulir dropdown bertingkat mandiri (*zero-dependency*).
+- [x] **Developer Playground & Generator Widget Dropdown**: Konsol interaktif pengujian API wilayah, generator cuplikan kode integrasi multi-bahasa (JS, PHP, Python, Dart, cURL), dan *scaffolder* formulir dropdown bertingkat mandiri (*zero-dependency*).
 
 ## CHANGE LOG
-- [2026-11-28] 🆕
+- [2026-11-30] 🆕
+  - **Fitur Developer Playground, Sandbox API & Generator Widget Dropdown (Interactive API & Embed Sandbox - P10)**:
+    - **Backend Metadata & Skema Dokumentasi API (`apps/inc/geo_docs.php`)**:
+      - Menyajikan endpoint katalog terstandarisasi untuk 8 endpoint utama (`geo_search`, `geo_ajax`, `geo_export`, `geo_thematic`, `geo_compare`, `geo_timeline`, `geo_proximity`, `geo_locate`).
+      - Menyediakan skema lengkap metode HTTP, deskripsi, parameter query, parameter wajib/opsional, tipe data, nilai default, contoh panggilan, dan contoh respons JSON.
+      - Mendukung filter kueri `?endpoint={key}` untuk inspeksi spesifik serta preflight request `OPTIONS` (HTTP 204).
+    - **Mesin Generator Cuplikan Kode Multi-Bahasa (`apps/js/api_generator.js`)**:
+      - Generator cuplikan kode reaktif instan dalam 5 bahasa pemrograman: JavaScript (`fetch` async/await), PHP (`cURL`), Python (`requests`), Dart / Flutter (`http` package), dan cURL CLI.
+      - Sinkronisasi dinamis parameter query aktif dari form interaktif (*live reactive preview*).
+    - **Scaffolder Widget Dropdown Bertingkat Mandiri (Zero-Dependency Dropdown Generator)**:
+      - Generator kode formulir bertingkat (*Cascading Dropdown*) mandiri murni tanpa dependensi pustaka luar:
+        - Pilihan tingkat kedalaman hierarki: 2 Tingkat (Provinsi $\rightarrow$ Kab/Kota), 3 Tingkat (hingga Kecamatan), atau 4 Tingkat lengkap (hingga Desa/Kelurahan).
+        - Pilihan gaya tampilan: Standar Minimalis murni, Bootstrap 5, dan Tailwind CSS.
+      - Jendela *Live Preview Sandbox* terintegrasi untuk menguji interaktivitas AJAX cascading dropdown secara langsung di dalam modal sebelum menyalin kode.
+    - **Antarmuka Pengguna & Dialog Modal Developer Hub (`apps/index.php`, `apps/css/styles.css`, `apps/css/styles.min.css`)**:
+      - Tombol navigasi *"Developer Hub"* (`#btnDevHub`) pada navbar atas.
+      - Modal interaktif `#devHubModal` dengan 3 tab navigasi terpadu: **API Console & Sandbox**, **Code Generator**, dan **Dropdown Scaffolder**.
+      - Eksekusi pengujian API langsung (*Live Sandbox Execution*) dengan penampil respons JSON terformat (*JSON Inspector*), status HTTP badge, dan waktu latensi (ms).
+      - Tombol salin instan (*copy-to-clipboard*) dengan umpan balik visual animasi checkmark.
+      - Dukungan penuh aksesibilitas keyboard (`Escape` untuk menutup modal), navigasi tab, serta tema gelap (*Dark Mode*) dan terang (*Light Mode*).
+    - **Otomatisasi Pengujian & Kualitas Kode**:
+      - Test suite PHPUnit baru [`tests/apps/inc/GeoDocsTest.php`](tests/apps/inc/GeoDocsTest.php) (6 pengujian, 97 asersi) dengan kelulusan 100%.
+      - Test suite Jest baru [`tests/apps/inc/api_generator.test.js`](tests/apps/inc/api_generator.test.js) (17 pengujian unit Jest lulus 100%).
+- [2026-11-28]
   - **Fitur Deteksi GPS "Wilayah di Sekitar Saya" & Pencari Pulau Terdekat (Real-time Geolocation & Proximity Finder - P9)**:
     - **Backend Mesin Geolokasi & Ray-Casting (`apps/inc/geo_locate.php`)**:
       - Endpoint geolokasi presisi dengan validasi koordinat numerik dan validasi Batas Nasional Indonesia (Bounding Box Lintang $-11.5^\circ \dots 6.5^\circ$, Bujur $94.5^\circ \dots 141.5^\circ$) dengan kode eror `OUT_OF_BOUNDS`.
