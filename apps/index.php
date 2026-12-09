@@ -289,6 +289,10 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
                   <span class="export-badge badge-csv">CSV</span>
                   <span class="export-item-title">Profil Wilayah (.csv)</span>
                 </button>
+                <button type="button" class="export-dropdown-item" id="btnInfographic" role="menuitem">
+                  <span class="export-badge badge-svg">SVG/PNG</span>
+                  <span class="export-item-title">Buat Infografis (P12)</span>
+                </button>
               </div>
             </div>
             <button type="button" class="map-overlay-compare-btn" id="btnOpenCompare" aria-label="Bandingkan wilayah" title="Bandingkan dua wilayah (P6)" aria-haspopup="dialog">
@@ -1035,6 +1039,56 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
         </div>
         <div class="topo-tab-panel" id="topoPanelTimezone" style="display:none;">
           <div class="topo-tz-grid" id="topoTimezoneGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Infographic Studio Modal (P12) -->
+  <div id="infographicModal" class="infographic-modal" role="dialog" aria-modal="true" aria-labelledby="infographicModalTitle" style="display:none;">
+    <div class="infographic-modal-backdrop" id="infographicModalBackdrop"></div>
+    <div class="infographic-modal-dialog">
+      <div class="infographic-modal-header">
+        <div>
+          <h3 id="infographicModalTitle" class="infographic-modal-title">Studio Kartu Infografis Wilayah</h3>
+          <p class="infographic-modal-subtitle">Ekspor kartu fakta wilayah beresolusi tinggi (PNG / SVG)</p>
+        </div>
+        <button type="button" class="infographic-modal-close" id="closeInfographicModal" aria-label="Tutup studio">×</button>
+      </div>
+      <div class="infographic-studio-layout">
+        <div class="infographic-controls">
+          <div class="infographic-field">
+            <label for="infographicRatio">Rasio Kanvas</label>
+            <select id="infographicRatio">
+              <option value="1:1">1:1 Persegi (1080×1080)</option>
+              <option value="16:9">16:9 Presentasi (1920×1080)</option>
+              <option value="9:16">9:16 Story (1080×1920)</option>
+            </select>
+          </div>
+          <div class="infographic-field">
+            <label for="infographicTheme">Tema Kartu</label>
+            <select id="infographicTheme">
+              <option value="light">Modern Terang</option>
+              <option value="dark">Mode Gelap</option>
+              <option value="blueprint">Kartografi Blueprint</option>
+            </select>
+          </div>
+          <div class="infographic-field">
+            <label for="infographicCustomNote">Subjudul / Catatan Kustom</label>
+            <input type="text" id="infographicCustomNote" placeholder="Opsional (mis. Profil Daerah 2025)" maxlength="80">
+          </div>
+          <div class="infographic-toggles">
+            <label><input type="checkbox" id="infographicShowQr" checked> Tampilkan QR Code</label>
+            <label><input type="checkbox" id="infographicShowCoords" checked> Tampilkan Koordinat</label>
+            <label><input type="checkbox" id="infographicShowSource" checked> Tampilkan Catatan Sumber</label>
+          </div>
+          <div class="infographic-actions">
+            <button type="button" class="infographic-btn-primary" id="btnDownloadInfographicPng">Unduh PNG (Hi-Res)</button>
+            <button type="button" class="infographic-btn-secondary" id="btnDownloadInfographicSvg">Unduh SVG (Vektor)</button>
+          </div>
+        </div>
+        <div class="infographic-preview-wrap">
+          <div id="infographicPreview" class="infographic-preview"></div>
         </div>
       </div>
     </div>

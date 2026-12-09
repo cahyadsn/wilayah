@@ -4380,6 +4380,27 @@ document.addEventListener('DOMContentLoaded', function() {
     window.loadTopoAnalytics = loadTopoAnalytics;
     window.flyToTopoRegion = flyToTopoRegion;
     window.initTopoControls = initTopoControls;
+
+    // P12: Lazy-load Infographic Studio
+    var btnInfographic = document.getElementById('btnInfographic');
+    if (btnInfographic) {
+        btnInfographic.addEventListener('click', function() {
+            var exportMenu = document.getElementById('exportDropdownMenu');
+            if (exportMenu) exportMenu.style.display = 'none';
+            if (window.InfographicStudio) {
+                window.InfographicStudio.open();
+                return;
+            }
+            var script = document.createElement('script');
+            script.src = 'js/infographic_studio.js';
+            script.onload = function() {
+                if (window.InfographicStudio) {
+                    window.InfographicStudio.open();
+                }
+            };
+            document.body.appendChild(script);
+        });
+    }
 });
 
 window.addEventListener('popstate', function() {

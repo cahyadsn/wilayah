@@ -5032,3 +5032,172 @@ body.theme-light .sandbox-url-preview {
   font-size: 11px;
   opacity: 0.75;
 }
+
+/* ============================================================================
+   P12: Exportable Region Fact-Card & Infographic Studio
+   ============================================================================ */
+.badge-svg {
+  background: #6366f1;
+  color: #ffffff;
+}
+
+.infographic-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.infographic-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(2px);
+}
+
+.infographic-modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #111827);
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  z-index: 1;
+}
+
+.infographic-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.infographic-modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.infographic-modal-subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.infographic-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  padding: 2px 6px;
+}
+
+.infographic-studio-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 16px;
+  padding: 16px 20px 20px;
+}
+
+.infographic-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.infographic-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.infographic-field select,
+.infographic-field input[type="text"] {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #d1d5db);
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #111827);
+}
+
+.infographic-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.infographic-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.infographic-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.infographic-btn-primary,
+.infographic-btn-secondary {
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.infographic-btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.infographic-btn-secondary {
+  background: var(--card-bg, #f3f4f6);
+  color: var(--text-primary, #111827);
+  border-color: var(--border-color, #d1d5db);
+}
+
+.infographic-preview-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-bg, #f1f5f9);
+  border-radius: 10px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  padding: 12px;
+  min-height: 360px;
+  overflow: hidden;
+}
+
+.infographic-preview svg {
+  max-width: 100%;
+  max-height: 62vh;
+  height: auto;
+  width: auto;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+@media (max-width: 768px) {
+  .infographic-studio-layout {
+    grid-template-columns: 1fr;
+  }
+}

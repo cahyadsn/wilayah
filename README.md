@@ -186,6 +186,15 @@ node tools/check_sql_wilayah_pulau.js
 
 ## CHANGE LOG
 - [2026-11-30] 🆕
+  - **Fitur Studio Kartu Infografis & Fakta Wilayah Siap Bagikan (Exportable Region Fact-Card Studio - P12)**:
+    - **Mesin Render Infografis Klien (`apps/js/infographic_studio.js`)**:
+      - Proyeksi poligon geografis `Polygon` & `MultiPolygon` ke vektor SVG dengan koreksi aspek lintang (*Mercator-adjusted scaling*).
+      - Pembangkit kartu infografis SVG dengan sanitasi XML ketat (`escapeXml`), matriks QR *deep-link*, serta konversi *client-side* ke PNG resolusi tinggi (`canvas.toBlob`) dan SVG vektor.
+    - **Antarmuka Studio Modal (`apps/index.php`, `apps/inc/geo_js.php`)**:
+      - Tombol **Buat Infografis (P12)** (`#btnInfographic`) di menu ekspor dengan *lazy-loading* skrip `infographic_studio.js`.
+      - Modal `#infographicModal` dengan pemilih rasio kanvas (`1:1`, `16:9`, `9:16`), tema kartu (`Modern Terang`, `Mode Gelap`, `Kartografi Blueprint`), catatan kustom, serta sakelar elemen.
+    - **Pengujian Unit**:
+      - Menambahkan [`tests/apps/inc/infographic_studio.test.js`](tests/apps/inc/infographic_studio.test.js) untuk menguji proyeksi poligon, sanitasi XSS pada SVG, dan dimensi rasio aspek.
   - **Fitur Analitik Topografi, Elevasi & Profil Zona Waktu Nusantara (Elevation, Timezone & Topographic Explorer - P11)**:
     - **Perluasan Backend Tematik & Endpoint Topografi (`apps/inc/geo_thematic.php` & `apps/inc/geo_topo.php`)**:
       - Mendukung metrik `elevation` dan `timezone` pada `geo_thematic.php` dengan whitelist ketat, properti `elv`, `tz`, dan `tz_label` (`WIB`/`WITA`/`WIT`) pada setiap `Feature` GeoJSON.
