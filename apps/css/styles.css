@@ -4744,3 +4744,291 @@ body.theme-light .sandbox-url-preview {
 
 
 
+
+/* ============================================================================
+   P11: Elevation, Timezone & Topographic Explorer
+   ============================================================================ */
+:root {
+  --topo-elv-1: #2a9d8f;
+  --topo-elv-2: #8ab17d;
+  --topo-elv-3: #e9c46a;
+  --topo-elv-4: #f4a261;
+  --topo-elv-5: #e76f51;
+  --topo-tz-wib: #3b82f6;
+  --topo-tz-wita: #10b981;
+  --topo-tz-wit: #f59e0b;
+}
+
+.region-clock-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.region-clock-diff {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.map-overlay-topo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #d1d5db);
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #111827);
+  cursor: pointer;
+}
+
+.map-overlay-topo-btn:hover {
+  background: var(--hover-bg, #f3f4f6);
+}
+
+.topo-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.topo-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.topo-modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--surface-bg, #ffffff);
+  color: var(--text-primary, #111827);
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+  z-index: 1;
+}
+
+.topo-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.topo-modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.topo-modal-subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.topo-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  padding: 2px 6px;
+}
+
+.topo-modal-body {
+  padding: 16px 20px 20px;
+}
+
+.topo-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.topo-stat-card {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--card-bg, #f9fafb);
+}
+
+.topo-stat-label {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+  margin-bottom: 4px;
+}
+
+.topo-stat-val {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.topo-section-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.topo-dist-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.topo-dist-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 36px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.topo-dist-bar-wrap {
+  height: 10px;
+  background: var(--border-color, #e5e7eb);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.topo-dist-bar {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.topo-dist-count {
+  text-align: right;
+  font-weight: 600;
+}
+
+.topo-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  margin-bottom: 12px;
+}
+
+.topo-tab {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.topo-tab.is-active {
+  opacity: 1;
+  border-bottom-color: var(--accent-color, #2563eb);
+}
+
+.topo-rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.topo-rank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  cursor: pointer;
+}
+
+.topo-rank-item:hover {
+  background: var(--hover-bg, #f3f4f6);
+}
+
+.topo-rank-num {
+  font-weight: 700;
+  font-size: 12px;
+  min-width: 28px;
+}
+
+.topo-rank-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+}
+
+.topo-rank-info small {
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+.topo-rank-elv {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.topo-tz-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.topo-tz-card {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-top-width: 3px;
+}
+
+.topo-tz-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.topo-tz-badge {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.topo-tz-desc {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.topo-tz-clock {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+
+.topo-tz-meta {
+  font-size: 11px;
+  opacity: 0.75;
+}

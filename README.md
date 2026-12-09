@@ -178,7 +178,7 @@ node tools/check_sql_wilayah_pulau.js
 ```
 
 ## TO DO
-- [ ] **Analitik Topografi, Elevasi & Profil Zona Waktu Nusantara**: Visualisasi choropleth elevasi (*hypsometric tint*) dan zona waktu (WIB/WITA/WIT) beserta jam lokal *real-time* dan peringkat wilayah tertinggi/terendah.
+- [x] **Analitik Topografi, Elevasi & Profil Zona Waktu Nusantara**: Visualisasi choropleth elevasi (*hypsometric tint*) dan zona waktu (WIB/WITA/WIT) beserta jam lokal *real-time* dan peringkat wilayah tertinggi/terendah.
 - [ ] **Studio Kartu Infografis & Fakta Wilayah Siap Bagikan**: Generator kartu infografis *client-side* (PNG/SVG) berisi siluet poligon wilayah, metrik resmi Kepmendagri 2025, dan kode QR *deep link*.
 - [ ] **Kuis Edukasi Geografi & Tebak Wilayah Nusantara**: Permainan interaktif berbasis peta buta (*map pin*), tebak siluet poligon, duel statistik, dan kuis kodefikasi Kepmendagri.
 - [ ] **Validasi Massal & Pemetaan Kode Wilayah Batch**: Alat pembersihan data CSV/Excel untuk pencocokan nama wilayah *fuzzy*, migrasi kode lama ke 2025, dan *batch reverse geocoding* koordinat.
@@ -186,6 +186,15 @@ node tools/check_sql_wilayah_pulau.js
 
 ## CHANGE LOG
 - [2026-11-30] 🆕
+  - **Fitur Analitik Topografi, Elevasi & Profil Zona Waktu Nusantara (Elevation, Timezone & Topographic Explorer - P11)**:
+    - **Perluasan Backend Tematik & Endpoint Topografi (`apps/inc/geo_thematic.php` & `apps/inc/geo_topo.php`)**:
+      - Mendukung metrik `elevation` dan `timezone` pada `geo_thematic.php` dengan whitelist ketat, properti `elv`, `tz`, dan `tz_label` (`WIB`/`WITA`/`WIT`) pada setiap `Feature` GeoJSON.
+      - Endpoint analitik baru `apps/inc/geo_topo.php` untuk agregasi statistik elevasi nasional/provinsi (`min`, `max`, `avg_elv`, `top_highest`, `top_lowest`, distribusi 5 kelas hypsometric) dan rekapitulasi zona waktu (`WIB`, `WITA`, `WIT`) dengan *server-side cache* (`apps/cache/topo_{prov}.json`).
+    - **Layer Choropleth, Jam Lokal Real-Time & Modal Topografi (`apps/index.php`, `apps/inc/geo_js.php`)**:
+      - Mode tematik baru **Elevasi (mdpl)** dan **Zona Waktu (WIB/WITA/WIT)** lengkap dengan legenda dinamis, tooltip interaktif, dan sinkronisasi URL (`?thematic=elevation` / `?thematic=timezone`).
+      - Indikator jam lokal *real-time* (`#regionClockItem`) di `#infoStrip` menggunakan `Intl.DateTimeFormat` (`Asia/Jakarta`, `Asia/Makassar`, `Asia/Jayapura`) serta modal `#topoModal` berisi grafik distribusi elevasi, daftar Top-10 tertinggi/terendah yang dapat diklik (`map.flyTo`), dan konverter waktu lintas 3 zona Indonesia.
+    - **Pengujian Unit**:
+      - Menambahkan [`tests/apps/inc/GeoTopoTest.php`](tests/apps/inc/GeoTopoTest.php) untuk memverifikasi endpoint `geo_topo.php` dan dukungan metrik `elevation`/`timezone` pada `geo_thematic.php`.
   - **Fitur Developer Playground, Sandbox API & Generator Widget Dropdown (Interactive API & Embed Sandbox - P10)**:
     - **Backend Metadata & Skema Dokumentasi API (`apps/inc/geo_docs.php`)**:
       - Menyajikan endpoint katalog terstandarisasi untuk 8 endpoint utama (`geo_search`, `geo_ajax`, `geo_export`, `geo_thematic`, `geo_compare`, `geo_timeline`, `geo_proximity`, `geo_locate`).

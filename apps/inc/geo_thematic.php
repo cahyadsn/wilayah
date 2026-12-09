@@ -5,7 +5,7 @@ BISMILLAAHIRRAHMAANIRRAHIIM - In the Name of Allah, Most Gracious, Most Merciful
 filename : geo_thematic.php
 purpose  : Thematic choropleth data provider for density & demographics (P3)
 create   : 2026-11-12
-last edit: 2026-11-12 08:50:00
+last edit: 2026-12-09 12:22:00
 author   : cahya dsn
 ================================================================================
 MIT License
@@ -20,7 +20,8 @@ if (!isset($db) && isset($GLOBALS['db'])) {
 
 $raw_prov = isset($_GET['prov']) && is_string($_GET['prov']) ? trim($_GET['prov']) : '';
 $metric = isset($_GET['metric']) && is_string($_GET['metric']) ? strtolower(trim($_GET['metric'])) : 'density';
-if ($metric !== 'sex_ratio') {
+$allowed_metrics = ['density', 'sex_ratio', 'elevation', 'timezone'];
+if (!in_array($metric, $allowed_metrics, true)) {
     $metric = 'density';
 }
 
@@ -155,6 +156,8 @@ if ($is_national) {
             w.nama, 
             w.lat, 
             w.lng, 
+            w.elv,
+            w.tz,
             w.path,
             {$select_luas} AS luas,
             {$select_penduduk} AS penduduk,
@@ -174,6 +177,8 @@ if ($is_national) {
             w.nama, 
             w.lat, 
             w.lng, 
+            w.elv,
+            w.tz,
             w.path,
             {$select_luas} AS luas,
             {$select_penduduk} AS penduduk,
@@ -207,8 +212,23 @@ foreach ($rows as $r) {
         $sex_ratio = round(($pria / $wanita) * 100, 2);
     }
 
-    $val = ($metric === 'sex_ratio') ? ($sex_ratio ?? 100.0) : $kepadatan;
-    $values[] = $val;
+    $elv = isset($r['elv']) && is_numeric($r['elv']) ? (float)$r['elv'] : null;
+    $tz = isset($r['tz']) && is_numeric($r['tz']) ? (int)$r['tz'] : null;
+    $tz_map = [7 => 'WIB', 8 => 'WITA', 9 => 'WIT'];
+    $tz_label = ($tz !== null && isset($tz_map[$tz])) ? $tz_map[$tz] : null;
+
+    if ($metric === 'sex_ratio') {
+        $val = $sex_ratio ?? 100.0;
+    } elseif ($metric === 'elevation') {
+        $val = $elv;
+    } elseif ($metric === 'timezone') {
+        $val = $tz;
+    } else {
+        $val = $kepadatan;
+    }
+    if ($val !== null) {
+        $values[] = $val;
+    }
 
     $geometry = pathToGeoJsonGeometry($r['path']);
 
@@ -219,6 +239,9 @@ foreach ($rows as $r) {
             'nama'       => $r['nama'],
             'lat'        => isset($r['lat']) && is_numeric($r['lat']) ? (float)$r['lat'] : null,
             'lng'        => isset($r['lng']) && is_numeric($r['lng']) ? (float)$r['lng'] : null,
+            'elv'        => $elv,
+            'tz'         => $tz,
+            'tz_label'   => $tz_label,
             'penduduk'   => (int)$penduduk,
             'luas'       => $luas,
             'kepadatan'  => $kepadatan,
@@ -235,13 +258,20 @@ $min_val = !empty($values) ? min($values) : 0;
 $max_val = !empty($values) ? max($values) : 0;
 $avg_val = !empty($values) ? round(array_sum($values) / count($values), 2) : 0;
 
+$unit_map = [
+    'density'   => 'jiwa/km²',
+    'sex_ratio' => 'pria per 100 wanita',
+    'elevation' => 'm dpl',
+    'timezone'  => 'UTC offset',
+];
+
 $response = [
     'type' => 'FeatureCollection',
     'properties' => [
         'prov_kode' => $prov_kode,
         'prov_nama' => $prov_nama,
         'metric'    => $metric,
-        'unit'      => ($metric === 'sex_ratio') ? 'pria per 100 wanita' : 'jiwa/km²',
+        'unit'      => $unit_map[$metric] ?? 'jiwa/km²',
         'count'     => count($features),
         'min'       => $min_val,
         'max'       => $max_val,

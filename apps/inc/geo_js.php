@@ -1205,7 +1205,7 @@ function getUrlParams(search) {
     var validPulau = (pulau && /^[0-9]{2}\.[0-9]{2}\.[0-9]{5}$/.test(pulau)) ? pulau : null;
     var validTheme = (theme === 'light' || theme === 'dark') ? theme : null;
     var thematic = searchParams.get('thematic');
-    var validThematic = (thematic === 'density' || thematic === 'sex_ratio') ? thematic : null;
+    var validThematic = (thematic === 'density' || thematic === 'sex_ratio' || thematic === 'elevation' || thematic === 'timezone') ? thematic : null;
 
     var validZoom = (zoom && /^[0-9]{1,2}$/.test(zoom)) ? parseInt(zoom, 10) : null;
     if (validZoom !== null && (validZoom < 1 || validZoom > 20)) validZoom = null;
@@ -1258,7 +1258,7 @@ function updateUrlState(params, push) {
                 }
             }
             if (params.thematic !== undefined) {
-                if (params.thematic === 'density' || params.thematic === 'sex_ratio') {
+                if (params.thematic === 'density' || params.thematic === 'sex_ratio' || params.thematic === 'elevation' || params.thematic === 'timezone') {
                     url.searchParams.set('thematic', params.thematic);
                 } else {
                     url.searchParams.delete('thematic');
@@ -1502,9 +1502,34 @@ function getThematicColorSexRatio(r) {
                      '#4575b4';
 }
 
+function getElevationColor(elv) {
+    if (elv === null || elv === undefined || isNaN(elv)) return '#9ca3af';
+    var e = Number(elv);
+    return e > 1200 ? '#e76f51' :
+           e > 600  ? '#f4a261' :
+           e > 200  ? '#e9c46a' :
+           e > 50   ? '#8ab17d' :
+                      '#2a9d8f';
+}
+
+function getTimezoneColor(tz) {
+    if (tz === null || tz === undefined || isNaN(tz)) return '#9ca3af';
+    var t = Number(tz);
+    if (t === 7) return '#3b82f6'; // WIB
+    if (t === 8) return '#10b981'; // WITA
+    if (t === 9) return '#f59e0b'; // WIT
+    return '#9ca3af';
+}
+
 function getThematicColor(val, metric) {
     if (metric === 'sex_ratio') {
         return getThematicColorSexRatio(val);
+    }
+    if (metric === 'elevation') {
+        return getElevationColor(val);
+    }
+    if (metric === 'timezone') {
+        return getTimezoneColor(val);
     }
     return getThematicColorDensity(val);
 }
@@ -1532,9 +1557,35 @@ function thematicFeatureStyle(feature) {
 function onEachThematicFeature(feature, layer) {
     var p = feature.properties || {};
     var isSexRatio = (thematicMode === 'sex_ratio');
+    var isElevation = (thematicMode === 'elevation');
+    var isTimezone = (thematicMode === 'timezone');
+
     var unit = isSexRatio ? '' : ' jiwa/km²';
     var metricLabel = isSexRatio ? 'Sex Ratio' : 'Kepadatan';
     var metricVal = isSexRatio ? (p.sex_ratio !== null ? p.sex_ratio : '—') : formatThematicNumber(p.kepadatan);
+
+    if (isElevation) {
+        metricLabel = 'Elevasi';
+        unit = '';
+        metricVal = (p.elv !== null && p.elv !== undefined) ? (formatThematicNumber(p.elv) + ' m dpl') : 'Data tidak tersedia';
+    } else if (isTimezone) {
+        metricLabel = 'Zona Waktu';
+        unit = '';
+        metricVal = p.tz_label ? (p.tz_label + ' (UTC+' + p.tz + ')') : 'Data tidak tersedia';
+    }
+
+    var extraRows = '';
+    if (isElevation || isTimezone) {
+        var elvStr = (p.elv !== null && p.elv !== undefined) ? (formatThematicNumber(p.elv) + ' m dpl') : 'Data tidak tersedia';
+        var tzStr = p.tz_label ? (p.tz_label + ' (UTC+' + p.tz + ')') : 'Data tidak tersedia';
+        extraRows = '<div class="thematic-tooltip-row"><span>Elevasi:</span> <span>' + elvStr + '</span></div>' +
+                    '<div class="thematic-tooltip-row"><span>Zona Waktu:</span> <span>' + tzStr + '</span></div>';
+    } else {
+        extraRows = '<div class="thematic-tooltip-row"><span>Penduduk:</span> <span>' + formatThematicNumber(p.penduduk) + ' jiwa</span></div>' +
+                    '<div class="thematic-tooltip-row"><span>Luas Wilayah:</span> <span>' + formatThematicNumber(p.luas) + ' km²</span></div>' +
+                    (p.pria !== null && p.wanita !== null ? 
+                      '<div class="thematic-tooltip-sub">L: ' + formatThematicNumber(p.pria) + ' | P: ' + formatThematicNumber(p.wanita) + '</div>' : '');
+    }
 
     var tooltipContent = 
         '<div class="thematic-tooltip">' +
@@ -1544,10 +1595,7 @@ function onEachThematicFeature(feature, layer) {
           '</div>' +
           '<div class="thematic-tooltip-body">' +
             '<div class="thematic-tooltip-row"><span>' + metricLabel + ':</span> <strong>' + metricVal + unit + '</strong></div>' +
-            '<div class="thematic-tooltip-row"><span>Penduduk:</span> <span>' + formatThematicNumber(p.penduduk) + ' jiwa</span></div>' +
-            '<div class="thematic-tooltip-row"><span>Luas Wilayah:</span> <span>' + formatThematicNumber(p.luas) + ' km²</span></div>' +
-            (p.pria !== null && p.wanita !== null ? 
-              '<div class="thematic-tooltip-sub">L: ' + formatThematicNumber(p.pria) + ' | P: ' + formatThematicNumber(p.wanita) + '</div>' : '') +
+            extraRows +
           '</div>' +
           '<div class="thematic-tooltip-footer">Klik untuk pilih wilayah ini</div>' +
         '</div>';
@@ -1637,14 +1685,17 @@ function loadThematicData(provCode, metric) {
 }
 
 function setThematicMode(mode) {
-    thematicMode = (mode === 'density' || mode === 'sex_ratio') ? mode : 'none';
+    var allowed = ['density', 'sex_ratio', 'elevation', 'timezone'];
+    thematicMode = (allowed.indexOf(mode) !== -1) ? mode : 'none';
 
     var labelEl = document.getElementById('thematicCurrentLabel');
     if (labelEl) {
         var labels = {
             'none': 'Tematik: Standar',
             'density': 'Kepadatan Penduduk',
-            'sex_ratio': 'Rasio Gender'
+            'sex_ratio': 'Rasio Gender',
+            'elevation': 'Elevasi (mdpl)',
+            'timezone': 'Zona Waktu'
         };
         labelEl.textContent = labels[thematicMode] || 'Tematik: Standar';
     }
@@ -1729,6 +1780,24 @@ function updateThematicLegend(data) {
             '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#91bfdb"></span><span class="thematic-legend-label">95 – 98 (Wanita &gt;)</span></div>',
             '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#4575b4"></span><span class="thematic-legend-label">&lt; 95 (Wanita &gt;&gt;)</span></div>'
         ].join('');
+    } else if (thematicMode === 'elevation') {
+        html = [
+            '<div class="thematic-legend-title">Elevasi Topografi</div>',
+            '<div class="thematic-legend-subtitle">' + escapeHtml(provName) + ' (m dpl)</div>',
+            '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#e76f51"></span><span class="thematic-legend-label">&gt; 1.200 m (Pegunungan Tinggi)</span></div>',
+            '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#f4a261"></span><span class="thematic-legend-label">601 – 1.200 m (Dataran Tinggi)</span></div>',
+            '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#e9c46a"></span><span class="thematic-legend-label">201 – 600 m (Perbukitan)</span></div>',
+            '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#8ab17d"></span><span class="thematic-legend-label">51 – 200 m (Dataran Rendah)</span></div>',
+            '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#2a9d8f"></span><span class="thematic-legend-label">0 – 50 m (Pesisir)</span></div>'
+        ].join('');
+    } else if (thematicMode === 'timezone') {
+        html = [
+            '<div class="thematic-legend-title">Zona Waktu Indonesia</div>',
+            '<div class="thematic-legend-subtitle">' + escapeHtml(provName) + '</div>',
+            '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#3b82f6"></span><span class="thematic-legend-label">WIB (UTC+7)</span></div>',
+            '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#10b981"></span><span class="thematic-legend-label">WITA (UTC+8)</span></div>',
+            '<div class="thematic-legend-item"><span class="thematic-legend-swatch" style="background:#f59e0b"></span><span class="thematic-legend-label">WIT (UTC+9)</span></div>'
+        ].join('');
     }
 
     container.innerHTML = html;
@@ -1759,6 +1828,16 @@ function initThematicMenu() {
             '  <button type="button" class="thematic-option" data-thematic-option="1" data-thematic-name="sex_ratio">',
             '    <span class="thematic-option-icon thematic-icon-gender">⚖</span>',
             '    <span class="thematic-option-text"><strong>Rasio Gender</strong><small>Perbandingan pria / wanita</small></span>',
+            '    <span class="thematic-check" aria-hidden="true">✓</span>',
+            '  </button>',
+            '  <button type="button" class="thematic-option" data-thematic-option="1" data-thematic-name="elevation">',
+            '    <span class="thematic-option-icon thematic-icon-elevation">⛰</span>',
+            '    <span class="thematic-option-text"><strong>Elevasi (mdpl)</strong><small>Ketinggian permukaan wilayah</small></span>',
+            '    <span class="thematic-check" aria-hidden="true">✓</span>',
+            '  </button>',
+            '  <button type="button" class="thematic-option" data-thematic-option="1" data-thematic-name="timezone">',
+            '    <span class="thematic-option-icon thematic-icon-timezone">🕒</span>',
+            '    <span class="thematic-option-text"><strong>Zona Waktu</strong><small>Blok WIB / WITA / WIT</small></span>',
             '    <span class="thematic-check" aria-hidden="true">✓</span>',
             '  </button>',
             '</div>'
@@ -4037,6 +4116,251 @@ document.addEventListener('DOMContentLoaded', function() {
     window.copyUserLocationInfo = copyUserLocationInfo;
     window.syncUserLocationToDropdown = syncUserLocationToDropdown;
 
+    // P11: Elevation, Timezone & Topographic Explorer
+    var regionClockTimer = null;
+    var activeRegionTzOffset = null;
+
+    function getTimezoneIana(tzOffset) {
+        var t = Number(tzOffset);
+        if (t === 7) return 'Asia/Jakarta';
+        if (t === 8) return 'Asia/Makassar';
+        if (t === 9) return 'Asia/Jayapura';
+        return null;
+    }
+
+    function getTimezoneLabel(tzOffset) {
+        var t = Number(tzOffset);
+        if (t === 7) return 'WIB';
+        if (t === 8) return 'WITA';
+        if (t === 9) return 'WIT';
+        return null;
+    }
+
+    function formatRegionTime(dateObj, tzOffset) {
+        var iana = getTimezoneIana(tzOffset);
+        if (!iana) return null;
+        try {
+            return new Intl.DateTimeFormat('id-ID', {
+                timeZone: iana,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).format(dateObj).replace(/\./g, ':');
+        } catch (e) {
+            var utcMs = dateObj.getTime() + (dateObj.getTimezoneOffset() * 60000);
+            var target = new Date(utcMs + (Number(tzOffset) * 3600000));
+            var hh = String(target.getHours()).padStart(2, '0');
+            var mm = String(target.getMinutes()).padStart(2, '0');
+            var ss = String(target.getSeconds()).padStart(2, '0');
+            return hh + ':' + mm + ':' + ss;
+        }
+    }
+
+    function formatTzDiff(tzOffset) {
+        var localOffsetHours = -new Date().getTimezoneOffset() / 60;
+        var diff = Number(tzOffset) - localOffsetHours;
+        if (diff === 0) return '(Sama)';
+        return (diff > 0 ? '(+' : '(') + diff + ' jam)';
+    }
+
+    function stopRegionClock() {
+        if (regionClockTimer) {
+            clearInterval(regionClockTimer);
+            regionClockTimer = null;
+        }
+        activeRegionTzOffset = null;
+        var item = document.getElementById('regionClockItem');
+        if (item) item.style.display = 'none';
+    }
+
+    function updateRegionClockDisplay() {
+        if (activeRegionTzOffset === null) return;
+        var timeEl = document.getElementById('regionClockTime');
+        var zoneEl = document.getElementById('regionClockZone');
+        var diffEl = document.getElementById('regionClockDiff');
+        var itemEl = document.getElementById('regionClockItem');
+        var label = getTimezoneLabel(activeRegionTzOffset);
+        var formatted = formatRegionTime(new Date(), activeRegionTzOffset);
+        if (!label || !formatted) {
+            stopRegionClock();
+            return;
+        }
+        if (zoneEl) zoneEl.textContent = label;
+        if (timeEl) timeEl.textContent = formatted;
+        if (diffEl) diffEl.textContent = formatTzDiff(activeRegionTzOffset);
+        if (itemEl) itemEl.style.display = 'flex';
+    }
+
+    function startRegionClock(tzOffset) {
+        var label = getTimezoneLabel(tzOffset);
+        if (!label) {
+            stopRegionClock();
+            return;
+        }
+        activeRegionTzOffset = Number(tzOffset);
+        updateRegionClockDisplay();
+        if (!regionClockTimer) {
+            regionClockTimer = setInterval(updateRegionClockDisplay, 1000);
+        }
+    }
+
+    function flyToTopoRegion(lat, lng, kode, nama) {
+        closeTopoModal();
+        if (typeof map !== 'undefined' && map && lat !== null && lng !== null) {
+            map.flyTo([lat, lng], 10, { duration: 1.1 });
+        }
+        if (typeof showToast === 'function' && nama) {
+            showToast('Menuju ' + nama + ' (' + kode + ')');
+        }
+    }
+
+    function renderTopoList(listEl, items) {
+        if (!listEl) return;
+        if (!items || !items.length) {
+            listEl.innerHTML = '<li class="topo-rank-empty">Data elevasi tidak tersedia</li>';
+            return;
+        }
+        listEl.innerHTML = items.map(function(item, idx) {
+            var tzLbl = getTimezoneLabel(item.tz) || '—';
+            return '<li class="topo-rank-item" data-lat="' + (item.lat !== null ? item.lat : '') + '" data-lng="' + (item.lng !== null ? item.lng : '') + '" data-kode="' + escapeHtml(item.kode) + '" data-nama="' + escapeHtml(item.nama) + '">' +
+                '<span class="topo-rank-num">#' + (idx + 1) + '</span>' +
+                '<span class="topo-rank-info"><strong>' + escapeHtml(item.nama) + '</strong><small>' + escapeHtml(item.kode) + ' · ' + tzLbl + '</small></span>' +
+                '<span class="topo-rank-elv">' + formatThematicNumber(item.elv) + ' m</span>' +
+            '</li>';
+        }).join('');
+
+        var rows = listEl.querySelectorAll('.topo-rank-item');
+        rows.forEach(function(row) {
+            row.addEventListener('click', function() {
+                var lat = parseFloat(this.getAttribute('data-lat'));
+                var lng = parseFloat(this.getAttribute('data-lng'));
+                var kode = this.getAttribute('data-kode');
+                var nama = this.getAttribute('data-nama');
+                flyToTopoRegion(isNaN(lat) ? null : lat, isNaN(lng) ? null : lng, kode, nama);
+            });
+        });
+    }
+
+    function renderTopoDistribution(dist) {
+        var el = document.getElementById('topoDistributionChart');
+        if (!el || !dist) return;
+        var classes = [
+            { key: '0-50', label: '0–50 m', color: '#2a9d8f' },
+            { key: '51-200', label: '51–200 m', color: '#8ab17d' },
+            { key: '201-600', label: '201–600 m', color: '#e9c46a' },
+            { key: '601-1200', label: '601–1.200 m', color: '#f4a261' },
+            { key: '>1200', label: '> 1.200 m', color: '#e76f51' }
+        ];
+        var maxCount = 1;
+        classes.forEach(function(c) {
+            var v = dist[c.key] || 0;
+            if (v > maxCount) maxCount = v;
+        });
+        el.innerHTML = classes.map(function(c) {
+            var count = dist[c.key] || 0;
+            var pct = Math.round((count / maxCount) * 100);
+            return '<div class="topo-dist-row">' +
+                '<span class="topo-dist-label">' + c.label + '</span>' +
+                '<div class="topo-dist-bar-wrap"><div class="topo-dist-bar" style="width:' + pct + '%;background:' + c.color + ';"></div></div>' +
+                '<span class="topo-dist-count">' + count + '</span>' +
+            '</div>';
+        }).join('');
+    }
+
+    function renderTopoTimezoneGrid(breakdown) {
+        var grid = document.getElementById('topoTimezoneGrid');
+        if (!grid || !breakdown) return;
+        var zones = [
+            { key: 'WIB', offset: 7, color: '#3b82f6', desc: 'Asia/Jakarta (UTC+7)' },
+            { key: 'WITA', offset: 8, color: '#10b981', desc: 'Asia/Makassar (UTC+8)' },
+            { key: 'WIT', offset: 9, color: '#f59e0b', desc: 'Asia/Jayapura (UTC+9)' }
+        ];
+        var now = new Date();
+        grid.innerHTML = zones.map(function(z) {
+            var info = breakdown[z.key] || { provinces: 0, regencies_cities: 0 };
+            var timeStr = formatRegionTime(now, z.offset) || '--:--:--';
+            return '<div class="topo-tz-card" style="border-top-color:' + z.color + ';">' +
+                '<div class="topo-tz-head"><span class="topo-tz-badge" style="background:' + z.color + ';">' + z.key + '</span><span class="topo-tz-desc">' + z.desc + '</span></div>' +
+                '<div class="topo-tz-clock" data-tz-offset="' + z.offset + '">' + timeStr + '</div>' +
+                '<div class="topo-tz-meta">' + info.provinces + ' Provinsi · ' + info.regencies_cities + ' Kab/Kota</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    function loadTopoAnalytics(provCode) {
+        var code = provCode || '0';
+        var scopeLabel = document.getElementById('topoScopeLabel');
+        if (scopeLabel) {
+            scopeLabel.textContent = (code === '0') ? 'Cakupan: Nasional (Indonesia)' : ('Cakupan: Provinsi ' + code);
+        }
+        fetch('inc/geo_topo.php?prov=' + encodeURIComponent(code))
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (!data || data.status !== 'success') return;
+                var stats = data.elevation_stats || {};
+                var avgEl = document.getElementById('topoAvgElv');
+                var maxEl = document.getElementById('topoMaxElv');
+                var minEl = document.getElementById('topoMinElv');
+                if (avgEl) avgEl.textContent = (stats.avg_elv !== undefined) ? (stats.avg_elv + ' m') : '—';
+                if (maxEl) maxEl.textContent = stats.max ? (stats.max.elv + ' m (' + stats.max.nama + ')') : '—';
+                if (minEl) minEl.textContent = stats.min ? (stats.min.elv + ' m (' + stats.min.nama + ')') : '—';
+
+                renderTopoDistribution(stats.distribution);
+                renderTopoList(document.getElementById('topoListHighest'), stats.top_highest);
+                renderTopoList(document.getElementById('topoListLowest'), stats.top_lowest);
+                renderTopoTimezoneGrid(data.timezone_breakdown);
+            })
+            .catch(function(err) {
+                console.error('Failed to load topo analytics:', err);
+            });
+    }
+
+    function openTopoModal() {
+        var modal = document.getElementById('topoModal');
+        if (!modal) return;
+        modal.style.display = 'flex';
+        var provEl = document.getElementById('prov');
+        var provCode = (provEl && provEl.value) ? provEl.value : '0';
+        loadTopoAnalytics(provCode);
+    }
+
+    function closeTopoModal() {
+        var modal = document.getElementById('topoModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function initTopoControls() {
+        var btnOpen = document.getElementById('btnOpenTopo');
+        var btnClose = document.getElementById('closeTopoModal');
+        var backdrop = document.getElementById('topoModalBackdrop');
+        if (btnOpen) btnOpen.addEventListener('click', openTopoModal);
+        if (btnClose) btnClose.addEventListener('click', closeTopoModal);
+        if (backdrop) backdrop.addEventListener('click', closeTopoModal);
+
+        var tabs = document.querySelectorAll('[data-topo-tab]');
+        tabs.forEach(function(tab) {
+            tab.addEventListener('click', function() {
+                var target = this.getAttribute('data-topo-tab');
+                tabs.forEach(function(t) {
+                    var active = (t === tab);
+                    t.classList.toggle('is-active', active);
+                    t.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                var panels = {
+                    'highest': document.getElementById('topoPanelHighest'),
+                    'lowest': document.getElementById('topoPanelLowest'),
+                    'timezone': document.getElementById('topoPanelTimezone')
+                };
+                Object.keys(panels).forEach(function(k) {
+                    if (panels[k]) panels[k].style.display = (k === target) ? 'block' : 'none';
+                });
+            });
+        });
+    }
+
+    initTopoControls();
+
     // P10 exports
     if (typeof openDevHubModal === 'function') window.openDevHubModal = openDevHubModal;
     if (typeof closeDevHubModal === 'function') window.closeDevHubModal = closeDevHubModal;
@@ -4044,6 +4368,18 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof generateSnippet === 'function') window.generateSnippet = generateSnippet;
     if (typeof generateDropdownScaffolder === 'function') window.generateDropdownScaffolder = generateDropdownScaffolder;
     if (typeof initDevHubControls === 'function') window.initDevHubControls = initDevHubControls;
+
+    // P11 exports
+    window.getElevationColor = getElevationColor;
+    window.getTimezoneColor = getTimezoneColor;
+    window.formatRegionTime = formatRegionTime;
+    window.startRegionClock = startRegionClock;
+    window.stopRegionClock = stopRegionClock;
+    window.openTopoModal = openTopoModal;
+    window.closeTopoModal = closeTopoModal;
+    window.loadTopoAnalytics = loadTopoAnalytics;
+    window.flyToTopoRegion = flyToTopoRegion;
+    window.initTopoControls = initTopoControls;
 });
 
 window.addEventListener('popstate', function() {

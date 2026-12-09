@@ -256,6 +256,11 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
             <div class="map-overlay-item"><span class="map-overlay-label">Kode</span><span class="map-overlay-value" id="n_kode">—</span></div>
             <div class="map-overlay-item"><span class="map-overlay-label">Lat</span><span class="map-overlay-value" id="n_lat">—</span></div>
             <div class="map-overlay-item"><span class="map-overlay-label">Lng</span><span class="map-overlay-value" id="n_lng">—</span></div>
+            <div class="map-overlay-item region-clock-item" id="regionClockItem" style="display:none;" title="Waktu lokal wilayah aktif">
+              <span class="map-overlay-label" id="regionClockZone">WIB</span>
+              <span class="map-overlay-value" id="regionClockTime">--:--:--</span>
+              <span class="region-clock-diff" id="regionClockDiff"></span>
+            </div>
             <button type="button" class="map-overlay-copy" id="btnCopyLocation" aria-label="Salin tautan wilayah ini" title="Salin tautan wilayah">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
@@ -294,6 +299,12 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
                 <line x1="18" y1="8" x2="18" y2="8.01"></line>
               </svg>
               <span class="compare-btn-text">Bandingkan</span>
+            </button>
+            <button type="button" class="map-overlay-topo-btn" id="btnOpenTopo" aria-label="Profil Topografi & Zona Waktu" title="Profil Topografi & Zona Waktu (P11)" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 20h18L14 6l-4 7-3-4-4 11z"></path>
+              </svg>
+              <span class="topo-btn-text">Topografi</span>
             </button>
             <button type="button" class="map-overlay-timeline-btn" id="btnToggleTimeline" aria-label="Linimasa Historis Pemekaran Wilayah" title="Linimasa Historis Pemekaran Wilayah (P7)" aria-expanded="false">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -973,6 +984,57 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
               <pre class="code-pre code-snippet-pre" id="scaffolderCodeOutput"></pre>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topographic & Timezone Explorer Modal (P11) -->
+  <div id="topoModal" class="topo-modal" role="dialog" aria-modal="true" aria-labelledby="topoModalTitle" style="display:none;">
+    <div class="topo-modal-backdrop" id="topoModalBackdrop"></div>
+    <div class="topo-modal-dialog">
+      <div class="topo-modal-header">
+        <div>
+          <h3 id="topoModalTitle" class="topo-modal-title">Profil Topografi &amp; Zona Waktu</h3>
+          <p id="topoScopeLabel" class="topo-modal-subtitle">Cakupan: Nasional (Indonesia)</p>
+        </div>
+        <button type="button" class="topo-modal-close" id="closeTopoModal" aria-label="Tutup modal">×</button>
+      </div>
+      <div class="topo-modal-body">
+        <div class="topo-summary-grid" id="topoSummaryGrid">
+          <div class="topo-stat-card">
+            <span class="topo-stat-label">Rata-rata Elevasi</span>
+            <strong class="topo-stat-val" id="topoAvgElv">—</strong>
+          </div>
+          <div class="topo-stat-card">
+            <span class="topo-stat-label">Tertinggi</span>
+            <strong class="topo-stat-val" id="topoMaxElv">—</strong>
+          </div>
+          <div class="topo-stat-card">
+            <span class="topo-stat-label">Terendah</span>
+            <strong class="topo-stat-val" id="topoMinElv">—</strong>
+          </div>
+        </div>
+
+        <div class="topo-dist-section">
+          <h4 class="topo-section-title">Distribusi Kelas Elevasi (m dpl)</h4>
+          <div class="topo-dist-chart" id="topoDistributionChart"></div>
+        </div>
+
+        <div class="topo-tabs" role="tablist">
+          <button type="button" class="topo-tab is-active" data-topo-tab="highest" role="tab" aria-selected="true">Top 10 Tertinggi</button>
+          <button type="button" class="topo-tab" data-topo-tab="lowest" role="tab" aria-selected="false">Top 10 Terendah</button>
+          <button type="button" class="topo-tab" data-topo-tab="timezone" role="tab" aria-selected="false">Konverter Zona Waktu</button>
+        </div>
+
+        <div class="topo-tab-panel is-active" id="topoPanelHighest">
+          <ul class="topo-rank-list" id="topoListHighest"></ul>
+        </div>
+        <div class="topo-tab-panel" id="topoPanelLowest" style="display:none;">
+          <ul class="topo-rank-list" id="topoListLowest"></ul>
+        </div>
+        <div class="topo-tab-panel" id="topoPanelTimezone" style="display:none;">
+          <div class="topo-tz-grid" id="topoTimezoneGrid"></div>
         </div>
       </div>
     </div>
