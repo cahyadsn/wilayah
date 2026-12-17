@@ -5201,3 +5201,34 @@ body.theme-light .sandbox-url-preview {
     grid-template-columns: 1fr;
   }
 }
+
+/* Nusantara GeoQuiz (P13) */
+.quiz-modal{display:none;position:fixed;inset:0;z-index:2100;background:rgba(15,23,42,.65);align-items:center;justify-content:center;padding:16px}
+.quiz-modal.is-open{display:flex}
+.quiz-modal-card{background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a);border:1px solid var(--border-color,#e2e8f0);border-radius:12px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.quiz-modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border-color,#e2e8f0)}
+.quiz-modal-header h3{margin:0;font-size:16px;font-weight:600}
+.quiz-close-btn{background:none;border:none;font-size:22px;cursor:pointer;color:inherit;line-height:1}
+.quiz-modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.quiz-lobby-stats{display:flex;gap:10px}
+.quiz-stat-pill{flex:1;background:var(--bg-subtle,#f1f5f9);padding:8px 12px;border-radius:8px;display:flex;justify-content:space-between;font-size:13px}
+.quiz-form-group{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.quiz-primary-btn{background:#0284c7;color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;font-size:14px}
+.quiz-primary-btn:hover{background:#0369a1}
+.quiz-hud{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:1800;width:calc(100% - 32px);max-width:520px;background:var(--bg-surface,#fff);color:var(--text-primary,#0f172a);border:1px solid var(--border-color,#cbd5e1);border-radius:12px;padding:14px 16px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.quiz-hud.is-open{display:block}
+.quiz-hud-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:8px}
+.quiz-exit-btn{background:transparent;border:1px solid var(--border-color,#cbd5e1);color:inherit;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
+.quiz-prompt{font-size:14px;font-weight:600;margin-bottom:10px}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quiz-option-btn{background:var(--bg-subtle,#f8fafc);color:inherit;border:1px solid var(--border-color,#cbd5e1);border-radius:8px;padding:8px 10px;font-size:12px;text-align:left;cursor:pointer}
+.quiz-option-btn.is-correct{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.quiz-option-btn.is-wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.quiz-map-hint{grid-column:1/-1;font-size:12px;color:#0284c7;background:rgba(2,132,199,.1);padding:8px 10px;border-radius:6px}
+.quiz-feedback-box{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.4}
+.quiz-feedback-box.is-correct{background:#dcfce7;color:#14532d}
+.quiz-feedback-box.is-wrong{background:#fee2e2;color:#7f1d1d}
+.quiz-hud-actions{margin-top:10px;text-align:right}
+.quiz-summary-score{font-size:16px;padding:10px;background:var(--bg-subtle,#f1f5f9);border-radius:8px;text-align:center}
+.quiz-summary-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.quiz-summary-item{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:6px;background:var(--bg-subtle,#f8fafc)}

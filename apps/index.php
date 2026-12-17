@@ -5,7 +5,7 @@ BISMILLAAHIRRAHMAANIRRAHIIM - In the Name of Allah, Most Gracious, Most Merciful
 filename    : index.php
 purpose     : main application page
 create      : 150702
-last edit: 2026-11-30 11:10:00
+last edit: 2026-12-17 21:52:00
 author  	: cahya dsn
 demo site 	: https://wilayah.cahyadsn.com/apps
 source code : https://github.com/cahyadsn/wilayah/apps
@@ -93,6 +93,20 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       </span>
     </div>
     <div class="navbar-actions" id="themeBar">
+      <button
+        class="devhub-btn"
+        id="btnGeoQuiz"
+        type="button"
+        aria-label="Kuis Edukasi Geografi Nusantara (P13)"
+        title="Kuis Nusantara"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span class="devhub-btn-text">Kuis</span>
+      </button>
       <button
         class="devhub-btn"
         id="btnDevHub"
@@ -1094,11 +1108,82 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
     </div>
   </div>
 
+  <!-- Nusantara GeoQuiz Lobby Modal (P13) -->
+  <div id="quizLobbyModal" class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quizLobbyTitle">
+    <div class="quiz-modal-card">
+      <div class="quiz-modal-header">
+        <h3 id="quizLobbyTitle">Kuis Edukasi Geografi Nusantara</h3>
+        <button type="button" class="quiz-close-btn" id="btnCloseQuizLobby" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="quiz-modal-body">
+        <div id="quizLobbyStats" class="quiz-lobby-stats"></div>
+        <div class="quiz-form-group">
+          <label for="quizModeSelect">Mode Permainan</label>
+          <select id="quizModeSelect" class="devhub-select">
+            <option value="map_pin">Tunjuk Lokasi di Peta Buta (Map Pin)</option>
+            <option value="silhouette">Tebak Siluet Batas Wilayah</option>
+            <option value="stat_duel">Duel Statistik (Luas / Penduduk / Elevasi)</option>
+            <option value="code_rule">Kuis Kodefikasi Kepmendagri 2025</option>
+          </select>
+        </div>
+        <div class="quiz-form-group">
+          <label for="quizRegionSelect">Cakupan Wilayah</label>
+          <select id="quizRegionSelect" class="devhub-select">
+            <option value="all">Seluruh Indonesia</option>
+            <option value="1">Sumatra (1x)</option>
+            <option value="3">Jawa (3x)</option>
+            <option value="5">Bali &amp; Nusa Tenggara (5x)</option>
+            <option value="6">Kalimantan (6x)</option>
+            <option value="7">Sulawesi (7x)</option>
+            <option value="8">Maluku (8x)</option>
+            <option value="9">Papua (9x)</option>
+          </select>
+        </div>
+        <div class="quiz-form-group">
+          <label for="quizCountSelect">Jumlah Soal</label>
+          <select id="quizCountSelect" class="devhub-select">
+            <option value="5">5 Soal</option>
+            <option value="10" selected>10 Soal</option>
+            <option value="15">15 Soal</option>
+          </select>
+        </div>
+        <button type="button" id="btnStartQuiz" class="quiz-primary-btn">Mulai Kuis</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nusantara GeoQuiz Floating HUD (P13) -->
+  <div id="quizHud" class="quiz-hud" role="region" aria-label="Panel Kuis Aktif">
+    <div class="quiz-hud-top">
+      <span id="quizProgressText" class="quiz-progress">Soal 1 / 10</span>
+      <span id="quizScoreText" class="quiz-score">Skor: 0</span>
+      <button type="button" id="btnQuizExit" class="quiz-exit-btn">Keluar</button>
+    </div>
+    <div id="quizPromptText" class="quiz-prompt">Memuat soal...</div>
+    <div id="quizOptionsContainer" class="quiz-options"></div>
+    <div id="quizFeedbackBox" class="quiz-feedback-box" style="display:none;"></div>
+    <div class="quiz-hud-actions">
+      <button type="button" id="btnQuizNext" class="quiz-primary-btn" style="display:none;">Soal Berikutnya &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Nusantara GeoQuiz Summary Modal (P13) -->
+  <div id="quizSummaryModal" class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quizSummaryTitle">
+    <div class="quiz-modal-card">
+      <div class="quiz-modal-header">
+        <h3 id="quizSummaryTitle">Hasil Kuis Nusantara</h3>
+        <button type="button" class="quiz-close-btn" id="btnCloseQuizSummary" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="quizSummaryBody" class="quiz-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification (P2) -->
   <div id="toastNotification" class="toast-notification" role="status" aria-live="polite">
     <span class="toast-icon">✓</span>
     <span id="toastMessage" class="toast-message">Tautan berhasil disalin ke clipboard!</span>
   </div>
 
+  <script src="js/geo_quiz.js?v=<?php echo $safe_version; ?>" defer></script>
 </body>
 </html>

@@ -273,6 +273,13 @@ apps/
 
 ## Catatan Rilis (Changelog)
 
+### v3.3.5 (2026-12-17)
+- **Fitur Kuis Edukasi Geografi & Tebak Wilayah Nusantara (Nusantara GeoQuiz - P13)**:
+  - Penambahan endpoint `apps/inc/geo_quiz.php` untuk 4 mode permainan (`map_pin`, `silhouette`, `stat_duel`, `code_rule`).
+  - Penambahan mesin permainan klien `apps/js/geo_quiz.js` dengan basemap tanpa label, skor jarak Haversine, dan persistensi `localStorage`.
+  - Integrasi antarmuka lobi, HUD kuis, dan ringkasan hasil di `apps/index.php` dan `apps/css/styles.css`.
+  - Penambahan unit test `tests/apps/inc/GeoQuizTest.php` dan `tests/apps/inc/geo_quiz.test.js`.
+
 ### v3.3.4 (2026-11-19)
 - **Fitur Cluster Marker Seluruh Pulau (Island Marker Clustering - P5)**:
   - Integrasi pustaka `Leaflet.markercluster` 1.5.3 dengan konfigurasi pemrosesan terpecah (*chunked loading*) untuk menangani ribuan pulau tanpa lag.

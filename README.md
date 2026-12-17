@@ -179,12 +179,17 @@ node tools/check_sql_wilayah_pulau.js
 
 ## TO DO
 - [x] **Analitik Topografi, Elevasi & Profil Zona Waktu Nusantara**: Visualisasi choropleth elevasi (*hypsometric tint*) dan zona waktu (WIB/WITA/WIT) beserta jam lokal *real-time* dan peringkat wilayah tertinggi/terendah.
-- [ ] **Studio Kartu Infografis & Fakta Wilayah Siap Bagikan**: Generator kartu infografis *client-side* (PNG/SVG) berisi siluet poligon wilayah, metrik resmi Kepmendagri 2025, dan kode QR *deep link*.
-- [ ] **Kuis Edukasi Geografi & Tebak Wilayah Nusantara**: Permainan interaktif berbasis peta buta (*map pin*), tebak siluet poligon, duel statistik, dan kuis kodefikasi Kepmendagri.
+- [x] **Studio Kartu Infografis & Fakta Wilayah Siap Bagikan**: Generator kartu infografis *client-side* (PNG/SVG) berisi siluet poligon wilayah, metrik resmi Kepmendagri 2025, dan kode QR *deep link*.
+- [x] **Kuis Edukasi Geografi & Tebak Wilayah Nusantara**: Permainan interaktif berbasis peta buta (*map pin*), tebak siluet poligon, duel statistik, dan kuis kodefikasi Kepmendagri.
 - [ ] **Validasi Massal & Pemetaan Kode Wilayah Batch**: Alat pembersihan data CSV/Excel untuk pencocokan nama wilayah *fuzzy*, migrasi kode lama ke 2025, dan *batch reverse geocoding* koordinat.
 - [ ] **Mode Offline PWA & Paket Data Lapangan Regional**: Dukungan *Progressive Web App* dengan unduhan paket wilayah selektif ke `IndexedDB`, *fallback* pencarian/GPS offline, dan catatan lapangan.
 
 ## CHANGE LOG
+- [2026-12-17] 🆕
+  - **Fitur Kuis Edukasi Geografi & Tebak Wilayah Nusantara (Nusantara GeoQuiz - P13)**:
+    - **Backend Generator Soal (`apps/inc/geo_quiz.php`)**: Endpoint penyedia soal acak untuk 4 mode permainan (`map_pin`, `silhouette`, `stat_duel`, `code_rule`) dengan filter kawasan (`all`, `1`–`9`) dan batas 1–20 soal.
+    - **Mesin Permainan Klien (`apps/js/geo_quiz.js`)**: State machine kuis (`LOBBY`, `PLAYING`, `FEEDBACK`, `SUMMARY`), basemap tanpa label (*CartoDB Positron No Labels*), kalkulasi skor jarak Haversine, dan penyimpanan statistik di `localStorage` (`wilayahQuizStats`).
+    - **Antarmuka & Pengujian (`apps/index.php`, `apps/css/styles.css`, `tests/apps/inc/GeoQuizTest.php`, `tests/apps/inc/geo_quiz.test.js`)**: Tombol **Kuis** di navbar, modal lobi, HUD kuis mengambang, dan ringkasan hasil akhir.
 - [2026-11-30] 🆕
   - **Fitur Studio Kartu Infografis & Fakta Wilayah Siap Bagikan (Exportable Region Fact-Card Studio - P12)**:
     - **Mesin Render Infografis Klien (`apps/js/infographic_studio.js`)**:
