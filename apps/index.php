@@ -5,7 +5,7 @@ BISMILLAAHIRRAHMAANIRRAHIIM - In the Name of Allah, Most Gracious, Most Merciful
 filename    : index.php
 purpose     : main application page
 create      : 150702
-last edit: 2026-12-17 21:52:00
+last edit: 2026-12-17 22:12:00
 author  	: cahya dsn
 demo site 	: https://wilayah.cahyadsn.com/apps
 source code : https://github.com/cahyadsn/wilayah/apps
@@ -52,6 +52,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
   <meta name="description" content="Data wilayah administrasi Indonesia sesuai Kepmendagri No 300.2.2-2430 Tahun 2025" />
   <meta name="author" content="Cahya DSN" />
   <meta name="keywords" content="php, mysql, data, administrasi, wilayah, indonesia, kepmendagri,300.2.2-2430,2025, cahyadsn" />
+  <link rel="icon" type="image/x-icon" href="img/favicon.ico" />
 
   <meta name="csrf-token" content="<?php echo get_csrf_token_html(); ?>"><?php if ($initial_kode): ?>
   <meta name="geo-kode" content="<?php echo htmlspecialchars($initial_kode, ENT_QUOTES, 'UTF-8'); ?>"><?php endif; ?><?php if ($initial_pulau): ?>
