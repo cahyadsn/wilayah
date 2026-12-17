@@ -1,6 +1,7 @@
 /backup
 dump-*
 /inc/db.php
+/apps/.env
 /src/*
 /CLAUDE.md
 /.claude
