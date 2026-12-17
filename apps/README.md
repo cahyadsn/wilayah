@@ -265,20 +265,40 @@ apps/
 ---
 
 ## TO DO
-- [ ] **Perbandingan Wilayah Multidimensi**: Fitur komparasi *head-to-head* dua wilayah (provinsi atau kab/kota) mencakup matriks statistik demografi, rasio visual perbandingan, dan batas poligon ganda pada peta.
-- [ ] **Linimasa Histori Pemekaran Wilayah**: Visualisasi kronologis evolusi administratif Indonesia (*time-travel* 2016–2025) berbasis arsip data resmi untuk menelusuri dinamika pembentukan daerah otonomi baru (DOB) dan status pulau.
-- [ ] **Analisis Radius & Pengukuran Spasial Maritim**: Alat ukur geodesik jarak antar-titik/pulau (km dan Nautical Miles) serta analisis lingkaran radius (*buffer zone*) untuk mendeteksi pulau-pulau dalam jangkauan.
-- [ ] **Deteksi GPS "Wilayah di Sekitar Saya"**: Integrasi HTML5 Geolocation dan algoritma *Ray-Casting* untuk mengidentifikasi hierarki wilayah administrasi resmi (Provinsi hingga Desa/Kelurahan) serta pulau terdekat dari posisi pengguna secara instan.
-- [ ] **Developer Playground & Generator Widget Dropdown**: Konsol interaktif pengujian API wilayah, generator cuplikan kode integrasi multi-bahasa (JS, PHP, Python, Dart, cURL), dan *scaffolder* formulir dropdown bertingkat mandiri (*zero-dependency*).
+- [x] **Analitik Topografi, Elevasi & Profil Zona Waktu Nusantara**: Visualisasi choropleth elevasi (*hypsometric tint*) dan zona waktu (WIB/WITA/WIT) beserta jam lokal *real-time* dan peringkat wilayah tertinggi/terendah.
+- [x] **Studio Kartu Infografis & Fakta Wilayah Siap Bagikan**: Generator kartu infografis *client-side* (PNG/SVG) berisi siluet poligon wilayah, metrik resmi Kepmendagri 2025, dan kode QR *deep link*.
+- [x] **Kuis Edukasi Geografi & Tebak Wilayah Nusantara**: Permainan interaktif berbasis peta buta (*map pin*), tebak siluet poligon, duel statistik, dan kuis kodefikasi Kepmendagri.
+- [ ] **Validasi Massal & Pemetaan Kode Wilayah Batch**: Alat pembersihan data CSV/Excel untuk pencocokan nama wilayah *fuzzy*, migrasi kode lama ke 2025, dan *batch reverse geocoding* koordinat.
+- [ ] **Mode Offline PWA & Paket Data Lapangan Regional**: Dukungan *Progressive Web App* dengan unduhan paket wilayah selektif ke `IndexedDB`, *fallback* pencarian/GPS offline, dan catatan lapangan.
 
 ## Catatan Rilis (Changelog)
 
-### v3.3.5 (2026-12-17)
+### v3.4.1 (2026-12-17)
 - **Fitur Kuis Edukasi Geografi & Tebak Wilayah Nusantara (Nusantara GeoQuiz - P13)**:
   - Penambahan endpoint `apps/inc/geo_quiz.php` untuk 4 mode permainan (`map_pin`, `silhouette`, `stat_duel`, `code_rule`).
   - Penambahan mesin permainan klien `apps/js/geo_quiz.js` dengan basemap tanpa label, skor jarak Haversine, dan persistensi `localStorage`.
   - Integrasi antarmuka lobi, HUD kuis, dan ringkasan hasil di `apps/index.php` dan `apps/css/styles.css`.
   - Penambahan unit test `tests/apps/inc/GeoQuizTest.php` dan `tests/apps/inc/geo_quiz.test.js`.
+
+### v3.4.0 (2026-11-30)
+- **Fitur Studio Kartu Infografis & Fakta Wilayah Siap Bagikan (Exportable Region Fact-Card Studio - P12)**:
+  - Mesin render infografis klien `apps/js/infographic_studio.js` untuk proyeksi poligon ke SVG vektor, QR Code *deep link*, dan ekspor PNG resolusi tinggi.
+  - Modal `#infographicModal` pada `apps/index.php` dengan pilihan rasio (`1:1`, `16:9`, `9:16`) dan tema kartu.
+- **Fitur Analitik Topografi, Elevasi & Profil Zona Waktu Nusantara (P11)**:
+  - Perluasan `apps/inc/geo_thematic.php` untuk mode choropleth `elevation` (*hypsometric tint*) dan `timezone` (WIB/WITA/WIT).
+  - Endpoint `apps/inc/geo_topo.php` untuk peringkat elevasi ekstrem serta jam lokal *real-time* di `#infoStrip`.
+
+### v3.3.5 (2026-11-28)
+- **Fitur Developer Playground, Sandbox API & Generator Widget Dropdown (P10)**:
+  - Endpoint dokumentasi `apps/inc/geo_docs.php`, generator kode multi-bahasa (`apps/js/api_generator.js`), dan *scaffolder* dropdown bertingkat mandiri.
+- **Fitur Deteksi GPS "Wilayah di Sekitar Saya" & Pencari Pulau Terdekat (P9)**:
+  - Endpoint `apps/inc/geo_locate.php` dengan *Ray-Casting* dan identifikasi 3 pulau terdekat tanpa penyimpanan koordinat (*zero persistence*).
+- **Fitur Analisis Radius & Pengukuran Spasial Maritim (P8)**:
+  - Endpoint `apps/inc/geo_proximity.php` dengan formula Haversine, *bounding box pre-filter*, penggaris jarak (km/NM), dan *buffer zone*.
+- **Fitur Linimasa Histori Pemekaran Wilayah 2016–2025 (P7)**:
+  - Endpoint `apps/inc/geo_timeline.php` dan kontrol slider linimasa evolusi administratif Indonesia.
+- **Fitur Perbandingan Wilayah Multidimensi (P6)**:
+  - Endpoint `apps/inc/geo_compare.php` untuk komparasi *head-to-head* statistik demografi dan batas poligon ganda.
 
 ### v3.3.4 (2026-11-19)
 - **Fitur Cluster Marker Seluruh Pulau (Island Marker Clustering - P5)**:
