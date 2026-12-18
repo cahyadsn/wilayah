@@ -9,10 +9,10 @@ Aplikasi web visualisasi dan pencarian Kode serta Data Wilayah Administrasi Peme
 ---
 
 ## DEMO
-Tautan demo web [apps versi 3.2.0](https://wilayah.cahyadsn.com/apps)
+Tautan demo web [apps versi 3.4.1](https://wilayah.cahyadsn.com/apps)
 
 ## SCREENSHOT
-[![screenshot](https://github.com/cahyadsn/wilayah/blob/master/apps/img/apps_3.2.0_261008.png?raw=true 'wilayah apps web demo v3.2.0')](https://wilayah.cahyadsn.com/apps)
+[![screenshot](https://github.com/cahyadsn/wilayah/blob/master/docs/app_3.4.2.png?raw=true 'wilayah apps web demo v3.4.1')](https://wilayah.cahyadsn.com/apps)
 
 ---
 
