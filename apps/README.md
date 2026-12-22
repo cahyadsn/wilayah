@@ -10,6 +10,7 @@ Aplikasi web visualisasi dan pencarian Kode serta Data Wilayah Administrasi Peme
 
 ## DEMO
 Tautan demo web [apps versi 3.4.1](https://wilayah.cahyadsn.com/apps)
+Preview demo web [apps versi 3.4.4](https://cahyadsn.alwaysdata.net/)
 
 ## SCREENSHOT
 [![screenshot](https://github.com/cahyadsn/wilayah/blob/master/docs/app_3.4.2.png?raw=true 'wilayah apps web demo v3.4.1')](https://wilayah.cahyadsn.com/apps)
